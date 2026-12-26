@@ -36,11 +36,11 @@ body,
 }
 
 .app-header {
-  position: sticky !important;
-  top: 0;
-  z-index: 40;
+  position: relative !important;
+  z-index: 10;
   width: 100% !important;
-  background-color: var(--gis-surface) !important;
+  background-color: var(--gis-surface-low) !important;
+  color: var(--gis-on-surface) !important;
   border-bottom: 1px solid var(--gis-border) !important;
 }
 
