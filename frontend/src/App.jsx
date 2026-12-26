@@ -56,6 +56,7 @@ export default function App() {
   const [respCat, setRespCat] = useState("vehicle_type");
   const [respVal, setRespVal] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
+  const [screen, setScreen] = useState("dashboard"); // dashboard | evidence | audit | comparison
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [toast, setToast] = useState(null);
@@ -233,10 +234,48 @@ export default function App() {
                 Command Center
               </li>
               <li className="sidebar-item mb-1">
-                <a className="sidebar-link active d-flex align-items-center gap-2 px-3 py-2 rounded bg-primary text-white text-decoration-none" href="#top">
+                <button
+                  onClick={() => { setScreen("dashboard"); setActiveTab("overview"); }}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "dashboard" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
                   <LayoutDashboard size={18} />
-                  <span>Dispatcher Dashboard</span>
-                </a>
+                  <span>Operations Dashboard</span>
+                </button>
+              </li>
+              <li className="sidebar-item mb-1">
+                <button
+                  onClick={() => setScreen("evidence")}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "evidence" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
+                  <Radio size={18} />
+                  <span>Evidence &amp; Reports</span>
+                </button>
+              </li>
+              <li className="sidebar-item mb-1">
+                <button
+                  onClick={() => setScreen("audit")}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "audit" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
+                  <History size={18} />
+                  <span>Audit &amp; Review Queue</span>
+                </button>
+              </li>
+              <li className="sidebar-item mb-1">
+                <button
+                  onClick={() => { setScreen("comparison"); setActiveTab("comparison"); }}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "comparison" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
+                  <FileText size={18} />
+                  <span>LLM vs IncidentFusion</span>
+                </button>
               </li>
               <li className="sidebar-item mb-3">
                 <button
