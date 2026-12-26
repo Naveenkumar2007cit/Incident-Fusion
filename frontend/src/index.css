@@ -28,3 +28,36 @@
 .btn-info {
   color: #007bbd !important;
 }
+
+/* my-library: 14-motion-fade & 15-motion-focus-ring */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.if-fade-in {
+  animation: fadeSlideUp 0.22s ease-out both;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary, #1cb469) !important;
+  outline-offset: 2px;
+}
+
+.if-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  color: #334155;
+}

@@ -55,6 +55,28 @@ export default function App() {
   });
   const [respCat, setRespCat] = useState("vehicle_type");
   const [respVal, setRespVal] = useState("");
+  const [activeTab, setActiveTab] = useState("overview");
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type = "success") => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const fetchAll = async (keepSelected = true) => {
     try {
@@ -139,6 +161,7 @@ export default function App() {
       }),
     });
     await fetchAll(true);
+    showToast(`Advisory ${decision} by DISPATCHER_01`);
   };
 
   const handleResponderConfirm = async (category, confirmedValue) => {
@@ -154,6 +177,7 @@ export default function App() {
       }),
     });
     await fetchAll(true);
+    showToast(`Advisory ${decision} by DISPATCHER_01`);
   };
 
   const handleSubmitNewReport = async (e) => {
@@ -172,6 +196,7 @@ export default function App() {
     setShowNewReport(false);
     await fetchAll(true);
     setLoading(false);
+    showToast("New report ingested & analyzed");
   };
 
   return (
@@ -262,7 +287,15 @@ export default function App() {
                 From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
               </small>
             </div>
-            <div className="d-flex gap-2">
+            <div className="d-flex gap-2 align-items-center">
+              <button
+                onClick={() => setCmdOpen(true)}
+                className="btn btn-light border d-flex align-items-center gap-2"
+                title="Open Command Palette (Ctrl+K)"
+              >
+                <span>Command</span>
+                <kbd className="if-kbd">Ctrl+K</kbd>
+              </button>
               <button
                 onClick={handleLoadDemo}
                 disabled={loading}
@@ -424,8 +457,71 @@ export default function App() {
             </div>
           )}
 
+          {/* Tabbed Intelligence Workspace (my-library: 08-tabs & 13-comparison-table) */}
+          <ul className="nav nav-pills mb-4 gap-2">
+            <li className="nav-item">
+              <button
+                className={`nav-link ${activeTab === "overview" ? "active" : "bg-white border text-dark"}`}
+                onClick={() => setActiveTab("overview")}
+              >
+                Overview & Live Map
+              </button>
+            </li>
+            <li className="nav-item">
+              <button
+                className={`nav-link ${activeTab === "comparison" ? "active" : "bg-white border text-dark"}`}
+                onClick={() => setActiveTab("comparison")}
+              >
+                Plain LLM vs IncidentFusion
+              </button>
+            </li>
+          </ul>
+
+          {activeTab === "comparison" && (
+            <div className="card mb-4 if-fade-in">
+              <div className="card-body">
+                <h5 className="card-title fw-bold mb-3">
+                  Why IncidentFusion? — Summarization Hides Contradictions, IncidentFusion Exposes Them
+                </h5>
+                <div className="table-responsive">
+                  <table className="table table-bordered align-middle mb-0 fs-3">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Dimension</th>
+                        <th>Plain LLM Summarizer</th>
+                        <th className="text-primary">IncidentFusion 3.0</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="fw-semibold">Conflicting Injury Counts (2 vs 5)</td>
+                        <td className="text-danger">Averages to "3–4 injured", hiding low-confidence transcript</td>
+                        <td className="text-success fw-semibold">Preserves both 2 and 5, marks Unverified, shows 42% ASR confidence</td>
+                      </tr>
+                      <tr>
+                        <td className="fw-semibold">Vehicle Disagreement (Truck vs Bus)</td>
+                        <td className="text-danger">Picks one vehicle arbitrarily</td>
+                        <td className="text-success fw-semibold">Flags as Disputed between comparable independent witnesses</td>
+                      </tr>
+                      <tr>
+                        <td className="fw-semibold">Forwarded WhatsApp / Repeated Calls</td>
+                        <td className="text-danger">Counts 3 reports as 3 independent confirmations</td>
+                        <td className="text-success fw-semibold">Marks R05 & R06 as Dependent on R01</td>
+                      </tr>
+                      <tr>
+                        <td className="fw-semibold">Emerging Engine Smoke</td>
+                        <td className="text-danger">Confuses earlier "no fire" with later "smoke"</td>
+                        <td className="text-success fw-semibold">Tracks Evolution = Escalated while Evidence = Unverified</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Main Incident Detail Grid */}
-          {detail ? (
+          {activeTab === "overview" && detail ? (
             <div className="row g-4">
               {/* Left 8 Columns: Map, Claim-Level Evidence, Reports */}
               <div className="col-lg-8">
@@ -698,7 +794,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : activeTab === "overview" ? (
             <div className="card" style={{ minHeight: "220px" }}>
               <div className="card-body text-center py-5 d-flex align-items-center justify-content-center">
                 <p className="text-muted mb-0">
@@ -735,6 +831,74 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Command Palette Modal (my-library: 04-command-palette) */}
+      {cmdOpen && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-start justify-content-center pt-5"
+          style={{ background: "rgba(15, 23, 42, 0.65)", zIndex: 1050 }}
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="card shadow-lg w-100 mx-3 if-fade-in"
+            style={{ maxWidth: "520px" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="card-body p-3">
+              <input
+                autoFocus
+                className="form-control mb-3"
+                placeholder="Type a command (e.g., demo, report, comparison, INC-001)..."
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+              />
+              <div className="d-flex flex-column gap-1">
+                {[
+                  { label: "Load 15-Report Demo", action: handleLoadDemo },
+                  { label: "Submit Live Report", action: () => setShowNewReport(true) },
+                  { label: "View Plain LLM vs IncidentFusion Comparison", action: () => setActiveTab("comparison") },
+                  { label: "View Overview & Live Map", action: () => setActiveTab("overview") },
+                  ...incidents.map((i) => ({
+                    label: `Inspect ${i.id} (${i.report_count} reports)`,
+                    action: () => {
+                      setActiveTab("overview");
+                      selectIncident(i.id);
+                    },
+                  })),
+                ]
+                  .filter((item) => item.label.toLowerCase().includes(cmdQuery.toLowerCase()))
+                  .map((item, idx) => (
+                    <button
+                      key={idx}
+                      className="btn btn-light text-start d-flex justify-content-between align-items-center"
+                      onClick={() => {
+                        item.action();
+                        setCmdOpen(false);
+                        setCmdQuery("");
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      <kbd className="if-kbd">Enter</kbd>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification (my-library: 07-toast) */}
+      {toast && (
+        <div
+          className="position-fixed bottom-0 end-0 m-4 p-3 rounded shadow-lg text-white fw-semibold if-fade-in"
+          style={{
+            background: toast.type === "success" ? "var(--color-primary-600, #008540)" : "#1863dc",
+            zIndex: 1060,
+          }}
+        >
+          {toast.msg}
+        </div>
+      )}
     </div>
   );
 }
