@@ -1,0 +1,162 @@
+:root {
+  /* Colors — Primary */
+  --color-primary: #1cb469;
+  --color-secondary: #1863dc;
+  --color-accent: #219653;
+  --color-brand: #1cb469;
+  --color-action: #1cb469;
+
+  /* Ramp — primary (base is 400) */
+  --color-primary-50: #c1ffd9;
+  --color-primary-100: #afffca;
+  --color-primary-200: #96f1b6;
+  --color-primary-300: #6fda98;
+  --color-primary-400: #1cb469;
+  --color-primary-500: #009d54;
+  --color-primary-600: #008540;
+  --color-primary-700: #006c2f;
+  --color-primary-800: #005923;
+  --color-primary-900: #00491a;
+  --color-primary-950: #002a09;
+
+  /* Ramp — secondary (base is 600) */
+  --color-secondary-50: #c7f7ff;
+  --color-secondary-100: #b7ebff;
+  --color-secondary-200: #9fd9ff;
+  --color-secondary-300: #7ebfff;
+  --color-secondary-400: #549cff;
+  --color-secondary-500: #327bf6;
+  --color-secondary-600: #1863dc;
+  --color-secondary-700: #0e4eb5;
+  --color-secondary-800: #033f9a;
+  --color-secondary-900: #003181;
+  --color-secondary-950: #001950;
+
+  /* Ramp — accent (base is 500) */
+  --color-accent-50: #caffda;
+  --color-accent-100: #bafdcc;
+  --color-accent-200: #a2eeb8;
+  --color-accent-300: #80d79a;
+  --color-accent-400: #52b875;
+  --color-accent-500: #219653;
+  --color-accent-600: #068243;
+  --color-accent-700: #006932;
+  --color-accent-800: #005726;
+  --color-accent-900: #00471c;
+  --color-accent-950: #00280b;
+
+  /* Ramp — neutral (base is 950) */
+  --color-neutral-50: #f5f5f5;
+  --color-neutral-100: #eaeaea;
+  --color-neutral-200: #d9d9d9;
+  --color-neutral-300: #c0c0c0;
+  --color-neutral-400: #9f9f9f;
+  --color-neutral-500: #828282;
+  --color-neutral-600: #6c6c6c;
+  --color-neutral-700: #575757;
+  --color-neutral-800: #464646;
+  --color-neutral-900: #393939;
+  --color-neutral-950: #212121;
+
+  /* Colors — Neutrals */
+  --color-neutral-50: #000000;
+  --color-neutral-100: #212121;
+  --color-neutral-200: #ffffff;
+  --color-neutral-300: #f4f4f4;
+  --color-neutral-400: #a0a1a2;
+  --color-neutral-500: #ebebeb;
+  --color-neutral-600: #d6dee6;
+
+  /* Colors — Backgrounds */
+  --color-bg: #ffffff;
+  --color-bg-1: #08111b;
+  --color-bg-2: #fefefe;
+  --color-bg-3: #05182a;
+  --color-bg-4: #f0f3f6;
+  --color-bg-5: #051222;
+
+  /* Colors — Text */
+  --color-text: #ffffff;
+  --color-text-1: #1e2e41;
+  --color-text-2: #05182a;
+  --color-text-3: #212121;
+  --color-text-4: #1cb469;
+
+  /* Semantic pairs */
+  --surface-page-bg: #ffffff;
+  --surface-page-fg: #000000; /* 21:1 AAA */
+  --surface-raised-bg: #08111b;
+  --surface-raised-fg: #ffffff; /* 18.98:1 AAA */
+  --action-primary-bg: #1cb469;
+  --action-primary-fg: #000000; /* 7.78:1 AAA */
+  --action-secondary-bg: #1863dc;
+  --action-secondary-fg: #ffffff; /* 5.44:1 AA */
+  --action-accent-bg: #219653;
+  --action-accent-fg: #000000; /* 5.55:1 AA */
+
+  /* Typography — Families */
+  --font-sans: 'Poppins', sans-serif;
+  --font-font-1: 'Inter', sans-serif;
+
+  /* Typography — Named scale */
+  --font-size-display: 49px;
+  --font-size-h2: 44px;
+  --font-size-title-1: 36px;
+  --font-size-h3: 31px;
+  --font-size-title-2: 30px;
+  --font-size-h4: 25px;
+  --font-size-h1: 20px;
+  --font-size-h5: 18px;
+  --font-size-body: 17px;
+  --font-size-body-sm: 16px;
+  --font-size-micro: 15px;
+  --font-size-sm-3: 14px;
+  --font-size-sm-4: 12px;
+
+  /* Layout */
+  --container-width: 1200px;
+  --container-gutter: 40px;
+  --section-rhythm: 16px;
+  --grid-columns: 2;
+
+  /* Spacing */
+  --spacing-3: 3px;
+  --spacing-4: 4px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-12: 12px;
+  --spacing-15: 15px;
+  --spacing-16: 16px;
+  --spacing-18: 18px;
+  --spacing-20: 20px;
+  --spacing-22: 22px;
+  --spacing-24: 24px;
+  --spacing-27: 27px;
+  --spacing-30: 30px;
+  --spacing-40: 40px;
+  --spacing-60: 60px;
+
+  /* Border Radius */
+  --radius-xs: 2px;
+  --radius-md: 6px;
+  --radius-xl: 24px;
+  --radius-full: 32px;
+  --radius-full: 40px;
+  --radius-full: 50px;
+  --radius-full: 99px;
+
+  /* Box Shadows */
+  --shadow-xs: rgba(172, 171, 171, 0.3) 0px -1px 10px 0px;
+  --shadow-sm: rgba(0, 0, 0, 0.3) 0px 32px 68px 0px;
+
+  /* Original Site Variables */
+  /* — other — */
+  --one-if-corner-shape-supported: 1;
+  /* — semantic — */
+  success: [object Object];
+  warning: [object Object];
+  error: [object Object];
+  info: [object Object];
+
+}

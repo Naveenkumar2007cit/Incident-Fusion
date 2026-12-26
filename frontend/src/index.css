@@ -1,6 +1,27 @@
 @import "tailwindcss";
+@import "./samdesk-variables.css";
 
-/* WCAG 2.1 AA contrast overrides for Modernize Bootstrap */
+/* Samdesk-inspired Crisis Intelligence Theme Overrides */
+:root {
+  --bs-primary: var(--color-secondary, #1863dc);
+  --bs-success: var(--color-primary, #1cb469);
+}
+
+.btn-primary {
+  background-color: var(--color-secondary, #1863dc) !important;
+  border-color: var(--color-secondary, #1863dc) !important;
+}
+
+.btn-success {
+  background-color: var(--color-primary-600, #008540) !important;
+  border-color: var(--color-primary-600, #008540) !important;
+}
+
+.text-primary {
+  color: var(--color-secondary, #1863dc) !important;
+}
+
+/* WCAG 2.1 AA contrast overrides */
 .text-muted {
   color: #5a6679 !important;
 }
