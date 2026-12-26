@@ -1,0 +1,735 @@
+import React, { useState, useEffect, Suspense, lazy } from "react";
+import {
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
+  Radio,
+  FileText,
+  Check,
+  X,
+  RefreshCw,
+  Play,
+  PhoneCall,
+  History,
+  MapPin,
+  LayoutDashboard,
+  PlusCircle,
+} from "lucide-react";
+
+const IncidentMap = lazy(() => import("./components/IncidentMap"));
+const API_BASE = "http://127.0.0.1:8000/api";
+
+const STATUS_BADGE = {
+  Supported: "badge bg-success-subtle text-success fw-semibold",
+  Disputed: "badge bg-danger-subtle text-danger fw-semibold",
+  Unverified: "badge bg-warning-subtle text-warning fw-semibold",
+  "Responder-confirmed": "badge bg-primary-subtle text-primary fw-semibold",
+};
+
+const EVOLUTION_BADGE = {
+  New: "badge bg-secondary-subtle text-secondary",
+  Updated: "badge bg-info-subtle text-info",
+  Escalated: "badge bg-danger text-white",
+  Resolved: "badge bg-success text-white",
+};
+
+export default function App() {
+  const [summary, setSummary] = useState(null);
+  const [incidents, setIncidents] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [reviewQueue, setReviewQueue] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showNewReport, setShowNewReport] = useState(false);
+  const [newReport, setNewReport] = useState({
+    source_id: "CALLER_NEW",
+    source_type: "eyewitness",
+    source_channel: "112_voice_call",
+    original_language: "en",
+    original_text: "",
+    latitude: 12.7852,
+    longitude: 79.9851,
+    transcription_confidence: 0.92,
+    forwarded_from: "",
+  });
+  const [respCat, setRespCat] = useState("vehicle_type");
+  const [respVal, setRespVal] = useState("");
+
+  const fetchAll = async (keepSelected = true) => {
+    try {
+      const [sumRes, incRes, revRes] = await Promise.all([
+        fetch(`${API_BASE}/dashboard/summary`),
+        fetch(`${API_BASE}/incidents`),
+        fetch(`${API_BASE}/reports/review-queue`),
+      ]);
+      const sumData = await sumRes.json();
+      const incData = await incRes.json();
+      const revData = await revRes.json();
+
+      setSummary(sumData);
+      setIncidents(incData);
+      setReviewQueue(revData);
+
+      const targetId =
+        keepSelected && selectedId && incData.some((i) => i.id === selectedId)
+          ? selectedId
+          : incData[0]?.id || null;
+      setSelectedId(targetId);
+
+      if (targetId) {
+        const detRes = await fetch(`${API_BASE}/incidents/${targetId}`);
+        setDetail(await detRes.json());
+      } else {
+        setDetail(null);
+      }
+      setError("");
+    } catch {
+      setError("Backend not reachable on http://127.0.0.1:8000. Start FastAPI first.");
+    }
+  };
+
+  useEffect(() => {
+    fetchAll(false);
+  }, []);
+
+  const selectIncident = async (id) => {
+    setSelectedId(id);
+    const res = await fetch(`${API_BASE}/incidents/${id}`);
+    setDetail(await res.json());
+  };
+
+  const handleLoadDemo = async () => {
+    setLoading(true);
+    await fetch(`${API_BASE}/demo/load`, { method: "POST" });
+    await fetchAll(false);
+    setLoading(false);
+  };
+
+  const handleReset = async () => {
+    setLoading(true);
+    await fetch(`${API_BASE}/demo/reset`, { method: "POST" });
+    await fetchAll(false);
+    setLoading(false);
+  };
+
+  const handleAdvisoryDecision = async (advId, decision) => {
+    await fetch(`${API_BASE}/advisories/${advId}/decision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision,
+        approved_by: "DISPATCHER_01",
+        decision_note:
+          decision === "approved"
+            ? "Authorized by dispatcher after evidence review."
+            : "Rejected by dispatcher.",
+      }),
+    });
+    await fetchAll(true);
+  };
+
+  const handleResponderConfirm = async (category, confirmedValue) => {
+    if (!selectedId) return;
+    await fetch(`${API_BASE}/incidents/${selectedId}/responder-confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        responder_id: "RESPONDER_UNIT_12",
+        category,
+        confirmed_value: confirmedValue,
+        note: `On-scene unit confirmed ${category} = ${confirmedValue}.`,
+      }),
+    });
+    await fetchAll(true);
+  };
+
+  const handleSubmitNewReport = async (e) => {
+    e.preventDefault();
+    if (!newReport.original_text.trim()) return;
+    setLoading(true);
+    await fetch(`${API_BASE}/reports`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...newReport,
+        forwarded_from: newReport.forwarded_from.trim() || null,
+      }),
+    });
+    setNewReport({ ...newReport, original_text: "", forwarded_from: "" });
+    setShowNewReport(false);
+    await fetchAll(true);
+    setLoading(false);
+  };
+
+  return (
+    <div
+      className="page-wrapper"
+      id="main-wrapper"
+      data-layout="vertical"
+      data-navbarbg="skin6"
+      data-sidebartype="full"
+      data-sidebar-position="fixed"
+      data-header-position="fixed"
+    >
+      {/* Modernize Left Sidebar */}
+      <aside className="left-sidebar">
+        <div>
+          <div className="brand-logo d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+            <div className="d-flex align-items-center gap-2">
+              <ShieldAlert className="text-primary" size={26} />
+              <span className="fw-bolder fs-5 text-dark">
+                IncidentFusion <span className="text-primary">3.0</span>
+              </span>
+            </div>
+          </div>
+
+          <nav className="sidebar-nav scroll-sidebar p-3" data-simplebar="">
+            <ul id="sidebarnav" className="list-unstyled">
+              <li className="nav-small-cap text-uppercase text-muted fs-2 fw-semibold mb-2">
+                Command Center
+              </li>
+              <li className="sidebar-item mb-1">
+                <a className="sidebar-link active d-flex align-items-center gap-2 px-3 py-2 rounded bg-primary text-white text-decoration-none" href="#top">
+                  <LayoutDashboard size={18} />
+                  <span>Dispatcher Dashboard</span>
+                </a>
+              </li>
+              <li className="sidebar-item mb-3">
+                <button
+                  onClick={() => setShowNewReport(!showNewReport)}
+                  className="btn btn-outline-primary w-100 d-flex align-items-center gap-2 justify-content-center mt-2"
+                >
+                  <PlusCircle size={16} />
+                  <span>Submit Live Report</span>
+                </button>
+              </li>
+
+              <li className="nav-small-cap text-uppercase text-muted fs-2 fw-semibold mt-3 mb-2">
+                Active Incidents ({incidents.length})
+              </li>
+              {incidents.map((inc) => (
+                <li key={inc.id} className="sidebar-item mb-2">
+                  <button
+                    onClick={() => selectIncident(inc.id)}
+                    className={`w-100 text-start p-2 rounded border ${
+                      selectedId === inc.id
+                        ? "bg-primary-subtle border-primary text-primary fw-semibold"
+                        : "bg-light border-light-subtle text-dark"
+                    }`}
+                  >
+                    <div className="d-flex justify-content-between align-items-center">
+                      <span className="fs-3">{inc.id}</span>
+                      <span className="badge bg-dark text-white">{inc.report_count}</span>
+                    </div>
+                    <div className="fs-2 text-muted text-truncate">{inc.location}</div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Main Body Wrapper */}
+      <div className="body-wrapper">
+        {/* Top Header */}
+        <header className="app-header bg-white border-bottom px-4 py-3">
+          <nav className="navbar navbar-expand-lg navbar-light d-flex justify-content-between align-items-center">
+            <div>
+              <h5 className="mb-0 fw-bold text-dark">
+                Evidence-Aware Road Incident Intelligence
+              </h5>
+              <small className="text-muted">
+                From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
+              </small>
+            </div>
+            <div className="d-flex gap-2">
+              <button
+                onClick={handleLoadDemo}
+                disabled={loading}
+                className="btn btn-primary d-flex align-items-center gap-2"
+              >
+                <Play size={16} />
+                Load 15-Report Demo
+              </button>
+              <button
+                onClick={handleReset}
+                disabled={loading}
+                className="btn btn-outline-secondary d-flex align-items-center gap-2"
+              >
+                <RefreshCw size={16} />
+                Reset
+              </button>
+            </div>
+          </nav>
+        </header>
+
+        {/* Main Content */}
+        <div className="container-fluid py-4">
+          {error && (
+            <div className="alert alert-danger" role="alert">
+              {error}
+            </div>
+          )}
+
+          {/* Live Report Ingestion Form */}
+          {showNewReport && (
+            <div className="card border-primary mb-4">
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="card-title fw-bold mb-0 text-primary">
+                    Ingest New Incident Report (Live Pipeline)
+                  </h5>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewReport(false)}
+                    className="btn btn-sm btn-light"
+                  >
+                    Close
+                  </button>
+                </div>
+                <form onSubmit={handleSubmitNewReport} className="row g-3">
+                  <div className="col-md-3">
+                    <input
+                      className="form-control form-control-sm"
+                      placeholder="Source ID (e.g. CALLER_401)"
+                      value={newReport.source_id}
+                      onChange={(e) => setNewReport({ ...newReport, source_id: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <select
+                      aria-label="Source Type"
+                      className="form-select form-select-sm"
+                      value={newReport.source_type}
+                      onChange={(e) => setNewReport({ ...newReport, source_type: e.target.value })}
+                    >
+                      <option value="eyewitness">Eyewitness</option>
+                      <option value="passing_motorist">Passing Motorist</option>
+                      <option value="stopped_witness">Stopped Witness</option>
+                      <option value="secondary_source">Secondary / Forwarded</option>
+                      <option value="unknown">Unknown</option>
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <select
+                      aria-label="Language"
+                      className="form-select form-select-sm"
+                      value={newReport.original_language}
+                      onChange={(e) => setNewReport({ ...newReport, original_language: e.target.value })}
+                    >
+                      <option value="en">English (en)</option>
+                      <option value="ta">Tamil (ta)</option>
+                      <option value="hi">Hindi (hi)</option>
+                      <option value="ta-en">Code-mixed (ta-en)</option>
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      max="1"
+                      className="form-control form-control-sm"
+                      placeholder="Confidence (0-1)"
+                      value={newReport.transcription_confidence}
+                      onChange={(e) =>
+                        setNewReport({
+                          ...newReport,
+                          transcription_confidence: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="col-12">
+                    <textarea
+                      rows={2}
+                      required
+                      className="form-control form-control-sm"
+                      placeholder="Enter report text (e.g., 'Overturned truck 400m north of toll plaza, 2 people trapped, engine smoke visible')"
+                      value={newReport.original_text}
+                      onChange={(e) => setNewReport({ ...newReport, original_text: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <input
+                      type="number"
+                      step="0.0001"
+                      className="form-control form-control-sm"
+                      placeholder="Latitude"
+                      value={newReport.latitude}
+                      onChange={(e) =>
+                        setNewReport({ ...newReport, latitude: parseFloat(e.target.value) || 0 })
+                      }
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <input
+                      type="number"
+                      step="0.0001"
+                      className="form-control form-control-sm"
+                      placeholder="Longitude"
+                      value={newReport.longitude}
+                      onChange={(e) =>
+                        setNewReport({ ...newReport, longitude: parseFloat(e.target.value) || 0 })
+                      }
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <input
+                      className="form-control form-control-sm"
+                      placeholder="Forwarded From Report ID (optional)"
+                      value={newReport.forwarded_from}
+                      onChange={(e) => setNewReport({ ...newReport, forwarded_from: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-md-2">
+                    <button type="submit" disabled={loading} className="btn btn-success btn-sm w-100">
+                      Ingest & Analyze
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* KPI Summary Row */}
+          {summary && (
+            <div className="row g-3 mb-4">
+              <KpiCard title="Total Reports" value={summary.total_reports} color="primary" />
+              <KpiCard title="Active Incidents" value={summary.active_incidents} color="info" />
+              <KpiCard title="Disputed Claims" value={summary.disputed_claims} color="danger" />
+              <KpiCard title="Emerging Hazards" value={summary.emerging_hazards} color="warning" />
+              <KpiCard title="Flagged Spam" value={summary.flagged_spam} color="secondary" />
+              <KpiCard title="Awaiting Audio" value={summary.awaiting_audio_verification} color="dark" />
+            </div>
+          )}
+
+          {/* Main Incident Detail Grid */}
+          {detail ? (
+            <div className="row g-4">
+              {/* Left 8 Columns: Map, Claim-Level Evidence, Reports */}
+              <div className="col-lg-8">
+                <div className="card mb-4">
+                  <div className="card-body">
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <h5 className="card-title fw-bold mb-0 d-flex align-items-center gap-2">
+                        <MapPin className="text-danger" size={18} />
+                        Live Spatio-Temporal Incident Map
+                      </h5>
+                      <small className="text-muted">Click a marker to inspect cluster</small>
+                    </div>
+                    <Suspense
+                      fallback={
+                        <div className="p-5 text-center text-muted bg-light rounded">
+                          Loading interactive map...
+                        </div>
+                      }
+                    >
+                      <IncidentMap
+                        incidents={incidents}
+                        selectedId={selectedId}
+                        onSelect={selectIncident}
+                      />
+                    </Suspense>
+                  </div>
+                </div>
+
+                {/* Claim-Level Evidence */}
+                <div className="card mb-4">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                      <FileText className="text-primary" size={18} />
+                      Claim-Level Evidence Assessment — {detail.incident.title}
+                    </h5>
+                    <div className="d-flex flex-column gap-3">
+                      {detail.claim_summaries.map((cs) => (
+                        <div key={cs.category} className="p-3 rounded border bg-light-subtle">
+                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span className="fw-bold text-uppercase fs-3 text-dark">
+                              {cs.category.replace(/_/g, " ")}
+                            </span>
+                            <div className="d-flex gap-2">
+                              <span className={STATUS_BADGE[cs.evidence_status] || "badge bg-secondary"}>
+                                {cs.evidence_status}
+                              </span>
+                              <span className={EVOLUTION_BADGE[cs.evolution_state] || "badge bg-secondary"}>
+                                {cs.evolution_state}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-muted fs-3 mt-2 mb-2">{cs.explanation}</p>
+                          <div className="d-flex flex-column gap-1">
+                            {cs.preserved_values.map((pv) => (
+                              <div
+                                key={pv.claim_id}
+                                className="d-flex justify-content-between align-items-center px-3 py-2 rounded bg-white border fs-2"
+                              >
+                                <div>
+                                  <span className="fw-bold text-primary">{pv.report_id}</span>{" "}
+                                  <span className="text-muted">({pv.source_id})</span>:{" "}
+                                  <span className="fw-semibold text-dark">{pv.normalized_value}</span>
+                                </div>
+                                <div className="text-muted">
+                                  Ind:{" "}
+                                  <strong
+                                    className={
+                                      pv.independence_status === "Independent"
+                                        ? "text-success"
+                                        : pv.independence_status === "Dependent"
+                                        ? "text-danger"
+                                        : "text-warning"
+                                    }
+                                  >
+                                    {pv.independence_status}
+                                  </strong>{" "}
+                                  • Conf: {Math.round(pv.confidence * 100)}%
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Linked Reports */}
+                <div className="card">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                      <Radio className="text-info" size={18} />
+                      Linked Reports & Source Independence ({detail.reports.length})
+                    </h5>
+                    <div className="d-flex flex-column gap-2" style={{ maxHeight: "340px", overflowY: "auto" }}>
+                      {detail.reports.map((r) => (
+                        <div key={r.id} className="p-3 rounded border bg-white fs-2">
+                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div className="d-flex align-items-center gap-2">
+                              <span className="fw-bold text-primary">{r.id}</span>
+                              <span className="text-muted">{r.source_id}</span>
+                              <span className="badge bg-light text-dark border">
+                                {r.original_language.toUpperCase()}
+                              </span>
+                              <span className="badge bg-light text-dark border">{r.source_channel}</span>
+                            </div>
+                            <span
+                              className={`fw-semibold ${
+                                r.independence_status === "Independent"
+                                  ? "text-success"
+                                  : r.independence_status === "Dependent"
+                                  ? "text-danger"
+                                  : "text-warning"
+                              }`}
+                            >
+                              {r.independence_status} ({r.source_relationship})
+                            </span>
+                          </div>
+                          <p className="mb-1 mt-2 text-dark">{r.translated_text}</p>
+                          {r.original_text !== r.translated_text && (
+                            <small className="text-muted fst-italic">Orig: {r.original_text}</small>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right 4 Columns: Callbacks, Advisories, Responder Confirm, Audit */}
+              <div className="col-lg-4">
+                {detail.callback_prompts.length > 0 && (
+                  <div className="card border-warning mb-4">
+                    <div className="card-body">
+                      <h6 className="card-title fw-bold text-warning d-flex align-items-center gap-2">
+                        <PhoneCall size={16} />
+                        Targeted Callback Questions
+                      </h6>
+                      <ul className="list-unstyled mb-0 d-flex flex-column gap-2 fs-2">
+                        {detail.callback_prompts.map((q, idx) => (
+                          <li key={idx} className="p-2 rounded bg-warning-subtle text-dark">
+                            "{q}"
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {/* Resource Advisories */}
+                <div className="card mb-4">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-1 d-flex align-items-center gap-2">
+                      <AlertTriangle className="text-warning" size={18} />
+                      Resource Advisories
+                    </h5>
+                    <p className="text-muted fs-2 mb-3">
+                      Suggestions only. Authorized dispatcher approval required.
+                    </p>
+                    <div className="d-flex flex-column gap-3">
+                      {detail.advisories.map((adv) => (
+                        <div key={adv.id} className="p-3 rounded border bg-light-subtle fs-2">
+                          <div className="d-flex justify-content-between align-items-center">
+                            <span className="fw-bold text-uppercase">
+                              {adv.advisory_type.replace(/_/g, " ")}
+                            </span>
+                            <span
+                              className={`badge ${
+                                adv.approval_status === "approved"
+                                  ? "bg-success"
+                                  : adv.approval_status === "rejected"
+                                  ? "bg-danger"
+                                  : "bg-warning text-dark"
+                              }`}
+                            >
+                              {adv.approval_status}
+                            </span>
+                          </div>
+                          <p className="text-muted mt-2 mb-2">{adv.explanation}</p>
+                          {adv.approval_status === "pending" && (
+                            <div className="d-flex gap-2">
+                              <button
+                                onClick={() => handleAdvisoryDecision(adv.id, "approved")}
+                                className="btn btn-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
+                              >
+                                <Check size={14} /> Approve
+                              </button>
+                              <button
+                                onClick={() => handleAdvisoryDecision(adv.id, "rejected")}
+                                className="btn btn-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
+                              >
+                                <X size={14} /> Reject
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Authorized Responder Confirmation */}
+                <div className="card mb-4">
+                  <div className="card-body">
+                    <h6 className="card-title fw-bold mb-1 d-flex align-items-center gap-2">
+                      <CheckCircle2 className="text-primary" size={16} />
+                      Authorized Responder Confirmation
+                    </h6>
+                    <p className="text-muted fs-2 mb-3">
+                      Updates status to Responder-confirmed while preserving prior reports.
+                    </p>
+                    <div className="d-flex flex-column gap-2">
+                      <label htmlFor="responder-category" className="visually-hidden">
+                        Claim Category
+                      </label>
+                      <select
+                        id="responder-category"
+                        aria-label="Claim Category"
+                        className="form-select form-select-sm"
+                        value={respCat}
+                        onChange={(e) => setRespCat(e.target.value)}
+                      >
+                        <option value="vehicle_type">Vehicle Type</option>
+                        <option value="injury_count">Injury Count</option>
+                        <option value="fire_smoke_risk">Fire / Smoke Risk</option>
+                        <option value="trapped_persons">Trapped Persons</option>
+                        <option value="location_direction">Location & Direction</option>
+                      </select>
+                      <input
+                        aria-label="Confirmed value"
+                        className="form-control form-control-sm"
+                        placeholder="Confirmed value (e.g. bus, 3, engine_smoke)"
+                        value={respVal}
+                        onChange={(e) => setRespVal(e.target.value)}
+                      />
+                      <button
+                        onClick={() => {
+                          if (respVal.trim()) {
+                            handleResponderConfirm(respCat, respVal.trim());
+                            setRespVal("");
+                          }
+                        }}
+                        className="btn btn-primary btn-sm w-100"
+                      >
+                        Submit Responder Confirmation
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Audit Timeline */}
+                <div className="card">
+                  <div className="card-body">
+                    <h6 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                      <History className="text-secondary" size={16} />
+                      Audit Timeline
+                    </h6>
+                    <div className="d-flex flex-column gap-2" style={{ maxHeight: "240px", overflowY: "auto" }}>
+                      {detail.audit_events.map((au) => (
+                        <div key={au.id} className="p-2 rounded border bg-light-subtle fs-2">
+                          <div className="d-flex justify-content-between text-primary fw-semibold">
+                            <span>{au.event_type}</span>
+                            <span className="text-muted">{au.actor}</span>
+                          </div>
+                          <p className="mb-0 mt-1 text-dark">{au.explanation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="card">
+              <div className="card-body text-center py-5">
+                <p className="text-muted mb-0">
+                  No incidents loaded yet. Click <strong>"Load 15-Report Demo"</strong> above or{" "}
+                  <strong>"Submit Live Report"</strong> in the sidebar.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Human Review Queue */}
+          {reviewQueue.length > 0 && (
+            <div className="card mt-4">
+              <div className="card-body">
+                <h5 className="card-title fw-bold mb-3">
+                  Human Review Queue (Spam / Unusable & Awaiting Audio Verification)
+                </h5>
+                <div className="row g-3">
+                  {reviewQueue.map((r) => (
+                    <div key={r.id} className="col-md-6">
+                      <div className="p-3 rounded border bg-light-subtle d-flex justify-content-between align-items-start gap-2 fs-2">
+                        <div>
+                          <span className="fw-bold text-primary">{r.id}</span>{" "}
+                          <span className="text-muted">({r.source_channel})</span>
+                          <p className="mb-0 mt-1 text-dark">{r.original_text}</p>
+                        </div>
+                        <span className="badge bg-warning text-dark">{r.processing_status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({ title, value, color }) {
+  return (
+    <div className="col-6 col-md-2">
+      <div className="card h-100 mb-0">
+        <div className="card-body p-3">
+          <div className="text-muted fs-2 fw-semibold">{title}</div>
+          <div className={`fs-6 fw-bolder text-${color} mt-1`}>{value}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
