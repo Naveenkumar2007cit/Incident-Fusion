@@ -17,23 +17,20 @@ import {
 } from "lucide-react";
 
 const IncidentMap = lazy(() => import("./components/IncidentMap"));
-import { MorphingCursor } from "./components/effects/morphing-cursor";
-import { HalftoneTide } from "./components/effects/halftone-tide";
-import { MeteorShower } from "./components/effects/meteor-shower";
 const API_BASE = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/api`;
 
 const STATUS_BADGE = {
-  Supported: "badge bg-success-subtle text-success fw-semibold",
-  Disputed: "badge bg-danger-subtle text-danger fw-semibold",
-  Unverified: "badge bg-warning-subtle text-warning fw-semibold",
-  "Responder-confirmed": "badge bg-primary-subtle text-primary fw-semibold",
+  Supported: "bg-[#E6F4ED] text-[#184E36] border border-[#287A55]/30",
+  Disputed: "bg-[#FCEAEA] text-[#8B2222] border border-[#C43D3D]/30",
+  Unverified: "bg-[#FDF3E3] text-[#7A4F10] border border-[#B7791F]/30",
+  "Responder-confirmed": "bg-[#EBF4FF] text-[#1E4E8C] border border-[#2B6CB0]/30",
 };
 
 const EVOLUTION_BADGE = {
-  New: "badge bg-secondary-subtle text-secondary",
-  Updated: "badge bg-info-subtle text-info",
-  Escalated: "badge bg-danger text-white",
-  Resolved: "badge bg-success text-white",
+  New: "bg-[#EEF1EF] text-[#54615C]",
+  Updated: "bg-[#EBF4FF] text-[#1E4E8C]",
+  Escalated: "bg-[#C43D3D] text-white",
+  Resolved: "bg-[#287A55] text-white",
 };
 
 export default function App() {
@@ -58,15 +55,13 @@ export default function App() {
   });
   const [respCat, setRespCat] = useState("vehicle_type");
   const [respVal, setRespVal] = useState("");
-  const [activeTab, setActiveTab] = useState("overview");
-  const [screen, setScreen] = useState("dashboard"); // dashboard | evidence | audit | comparison
-  const [is3dMap, setIs3dMap] = useState(true);
+  const [screen, setScreen] = useState("dashboard");
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [toast, setToast] = useState(null);
 
-  const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
+  const showToast = (msg) => {
+    setToast(msg);
     setTimeout(() => setToast(null), 3500);
   };
 
@@ -112,7 +107,7 @@ export default function App() {
       }
       setError("");
     } catch {
-      setError("Backend not reachable on http://127.0.0.1:8000. Start FastAPI first.");
+      setError("Backend not reachable. Start FastAPI or check Render status.");
     }
   };
 
@@ -143,6 +138,7 @@ export default function App() {
     await fetch(`${API_BASE}/demo/load`, { method: "POST" });
     await fetchAll(false);
     setLoading(false);
+    showToast("15-report demo loaded");
   };
 
   const handleReset = async () => {
@@ -150,6 +146,7 @@ export default function App() {
     await fetch(`${API_BASE}/demo/reset`, { method: "POST" });
     await fetchAll(false);
     setLoading(false);
+    showToast("Workspace reset");
   };
 
   const handleAdvisoryDecision = async (advId, decision) => {
@@ -166,7 +163,7 @@ export default function App() {
       }),
     });
     await fetchAll(true);
-    showToast(`Advisory ${decision} by DISPATCHER_01`);
+    showToast(`Advisory ${decision}`);
   };
 
   const handleResponderConfirm = async (category, confirmedValue) => {
@@ -182,7 +179,7 @@ export default function App() {
       }),
     });
     await fetchAll(true);
-    showToast(`Advisory ${decision} by DISPATCHER_01`);
+    showToast(`Responder confirmed ${category} = ${confirmedValue}`);
   };
 
   const handleSubmitNewReport = async (e) => {
@@ -204,925 +201,687 @@ export default function App() {
     showToast("New report ingested & analyzed");
   };
 
+  const navItems = [
+    { id: "dashboard", label: "Operations Dashboard", icon: LayoutDashboard },
+    { id: "map", label: "Live Map & GIS", icon: MapPin },
+    { id: "evidence", label: "Evidence & Reports", icon: Radio },
+    { id: "advisories", label: "Resource Advisories", icon: AlertTriangle },
+    { id: "audit", label: "Audit & Review Queue", icon: History },
+    { id: "comparison", label: "LLM vs Incident Fusion", icon: FileText },
+  ];
+
   return (
-    <div
-      className="page-wrapper"
-      id="main-wrapper"
-      data-layout="vertical"
-      data-navbarbg="skin6"
-      data-sidebartype="full"
-      data-sidebar-position="fixed"
-      data-header-position="fixed"
-    >
+    <div className="min-h-screen bg-[#F5F6F4] text-[#202A27] flex flex-col lg:flex-row antialiased">
       <a
         href="#main-content"
-        className="visually-hidden-focusable btn btn-primary position-absolute m-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-[#176B5B] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
-      {/* Modernize Left Sidebar */}
-      <aside className="left-sidebar">
-        <div>
-          <div className="brand-logo d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
-            <div className="d-flex align-items-center gap-2">
-              <ShieldAlert className="text-primary" size={26} />
-              <span className="fw-bolder fs-5 text-dark">
-                Incident <span className="text-primary">Fusion</span>
-              </span>
-            </div>
-          </div>
 
-          <nav className="sidebar-nav scroll-sidebar p-3" data-simplebar="">
-            <ul id="sidebarnav" className="list-unstyled">
-              <li className="nav-small-cap text-uppercase text-muted fs-2 fw-semibold mb-2">
-                Command Center
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => { setScreen("dashboard"); setActiveTab("overview"); }}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "dashboard" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <LayoutDashboard size={18} />
-                  <span>Operations Dashboard</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => setScreen("map")}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "map" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <MapPin size={18} />
-                  <span>Live Map &amp; GIS</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => setScreen("evidence")}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "evidence" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <Radio size={18} />
-                  <span>Evidence &amp; Reports</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => setScreen("advisories")}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "advisories" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <AlertTriangle size={18} />
-                  <span>Resource Advisories</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => setScreen("audit")}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "audit" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <History size={18} />
-                  <span>Audit &amp; Review Queue</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-1">
-                <button
-                  onClick={() => { setScreen("comparison"); setActiveTab("comparison"); }}
-                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
-                    screen === "comparison" ? "bg-primary text-white" : "bg-transparent text-dark"
-                  }`}
-                >
-                  <FileText size={18} />
-                  <span>LLM vs IncidentFusion</span>
-                </button>
-              </li>
-              <li className="sidebar-item mb-3">
-                <button
-                  onClick={() => setShowNewReport(!showNewReport)}
-                  className="btn btn-outline-primary w-100 d-flex align-items-center gap-2 justify-content-center mt-2"
-                >
-                  <PlusCircle size={16} />
-                  <span>Submit Live Report</span>
-                </button>
-              </li>
+      {/* Clean Grey-Green Sidebar */}
+      <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#DDE3DF] bg-[#EEF1EF] p-4 flex flex-col gap-5">
+        <div className="flex items-center gap-2.5 px-2 pt-1">
+          <ShieldAlert className="h-6 w-6 text-[#176B5B]" />
+          <span className="text-lg font-bold tracking-tight">
+            Incident <span className="text-[#176B5B]">Fusion</span>
+          </span>
+        </div>
 
-              <li className="nav-small-cap text-uppercase text-muted fs-2 fw-semibold mt-3 mb-2">
-                Active Incidents ({incidents.length})
-              </li>
-              {incidents.map((inc) => (
-                <li key={inc.id} className="sidebar-item mb-2">
-                  <button
-                    onClick={() => selectIncident(inc.id)}
-                    className={`w-100 text-start p-2 rounded border ${
-                      selectedId === inc.id
-                        ? "bg-primary-subtle border-primary text-primary fw-semibold"
-                        : "bg-light border-light-subtle text-dark"
-                    }`}
-                  >
-                    <div className="d-flex justify-content-between align-items-center">
-                      <span className="fs-3">{inc.id}</span>
-                      <span className="badge bg-dark text-white">{inc.report_count}</span>
-                    </div>
-                    <div className="fs-2 text-muted text-truncate">{inc.location}</div>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <button
+          onClick={() => setShowNewReport(!showNewReport)}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#176B5B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0E473C] cursor-pointer"
+        >
+          <PlusCircle className="h-4 w-4" />
+          Submit Live Report
+        </button>
+
+        <nav className="space-y-1">
+          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#54615C]">
+            Workspace
+          </p>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = screen === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setScreen(item.id)}
+                className={`w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-left transition cursor-pointer ${
+                  active
+                    ? "bg-[#176B5B] text-white"
+                    : "text-[#202A27] hover:bg-[#DDE3DF]/60"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2">
+          <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#54615C]">
+            Active Incidents ({incidents.length})
+          </p>
+          {incidents.map((inc) => (
+            <button
+              key={inc.id}
+              onClick={() => selectIncident(inc.id)}
+              className={`w-full rounded-md border p-2.5 text-left transition cursor-pointer ${
+                selectedId === inc.id
+                  ? "border-[#176B5B] bg-white shadow-xs"
+                  : "border-[#DDE3DF] bg-white/60 hover:bg-white"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#176B5B]">{inc.id}</span>
+                <span className="rounded bg-[#202A27] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  {inc.report_count}
+                </span>
+              </div>
+              <p className="mt-1 truncate text-[11px] text-[#54615C]">{inc.location}</p>
+            </button>
+          ))}
         </div>
       </aside>
 
-      {/* Main Body Wrapper */}
-      <div className="body-wrapper">
-        {/* Main Content */}
-        <MeteorShower count={14} speed={0.6} tail={140} size={1.5} color="var(--gis-primary, #176B5B)" headColor="var(--gis-info, #2B6CB0)" className="min-h-screen">
-        <MorphingCursor color="var(--gis-primary, #176B5B)" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
-        <main id="main-content" className="container-fluid py-4">
-          {/* Colored Top Banner (in-flow, never hides KPI numbers) */}
-          <div
-            className="rounded-3 p-4 mb-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
-            style={{ background: "linear-gradient(135deg, #176B5B 0%, #0E473C 100%)" }}
+      {/* Main Content */}
+      <main id="main-content" className="flex-1 p-5 lg:p-7 space-y-6 max-w-7xl">
+        {/* Top Banner (in-flow, never overlaps KPIs) */}
+        <div className="rounded-lg border border-[#176B5B]/20 bg-[#176B5B] p-5 text-white flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-lg font-bold tracking-tight">
+              Incident Fusion — Road Incident Intelligence
+            </h1>
+            <p className="text-xs text-[#E2F1EE] mt-0.5">
+              From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/25 cursor-pointer"
+            >
+              <span>Command</span>
+              <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">Ctrl+K</kbd>
+            </button>
+            <button
+              onClick={handleLoadDemo}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-1.5 text-xs font-semibold text-[#176B5B] hover:bg-[#E2F1EE] cursor-pointer"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Load 15-Report Demo
+            </button>
+            <button
+              onClick={handleReset}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/40 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="rounded-lg border border-[#C43D3D]/40 bg-[#FCEAEA] p-3 text-xs text-[#8B2222]">
+            {error}
+          </div>
+        )}
+
+        {/* Live Report Ingestion Form */}
+        {showNewReport && (
+          <form
+            onSubmit={handleSubmitNewReport}
+            className="rounded-lg border border-[#176B5B] bg-white p-5 space-y-3"
           >
-            <div>
-              <h4 className="mb-1 fw-bold text-white">
-                Incident Fusion — Road Incident Intelligence
-              </h4>
-              <p className="mb-0 fs-3" style={{ color: "#E2F1EE" }}>
-                From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
-              </p>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#176B5B]">
+                Ingest New Incident Report (Live Pipeline)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowNewReport(false)}
+                className="text-xs text-[#54615C] hover:text-[#202A27] cursor-pointer"
+              >
+                Close
+              </button>
             </div>
-            <div className="d-flex gap-2 align-items-center flex-wrap">
-              <button
-                onClick={() => setCmdOpen(true)}
-                className="btn btn-light btn-sm d-flex align-items-center gap-2"
-                title="Open Command Palette (Ctrl+K)"
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <input
+                className="rounded-md border border-[#DDE3DF] px-3 py-2"
+                placeholder="Source ID (e.g. CALLER_401)"
+                value={newReport.source_id}
+                onChange={(e) => setNewReport({ ...newReport, source_id: e.target.value })}
+              />
+              <select
+                aria-label="Source Type"
+                className="rounded-md border border-[#DDE3DF] px-3 py-2 bg-white"
+                value={newReport.source_type}
+                onChange={(e) => setNewReport({ ...newReport, source_type: e.target.value })}
               >
-                <span>Command</span>
-                <kbd className="if-kbd">Ctrl+K</kbd>
-              </button>
+                <option value="eyewitness">Eyewitness</option>
+                <option value="passing_motorist">Passing Motorist</option>
+                <option value="stopped_witness">Stopped Witness</option>
+                <option value="secondary_source">Secondary / Forwarded</option>
+                <option value="unknown">Unknown</option>
+              </select>
+              <select
+                aria-label="Language"
+                className="rounded-md border border-[#DDE3DF] px-3 py-2 bg-white"
+                value={newReport.original_language}
+                onChange={(e) => setNewReport({ ...newReport, original_language: e.target.value })}
+              >
+                <option value="en">English (en)</option>
+                <option value="ta">Tamil (ta)</option>
+                <option value="hi">Hindi (hi)</option>
+                <option value="ta-en">Code-mixed (ta-en)</option>
+              </select>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="1"
+                className="rounded-md border border-[#DDE3DF] px-3 py-2"
+                placeholder="Confidence (0-1)"
+                value={newReport.transcription_confidence}
+                onChange={(e) =>
+                  setNewReport({
+                    ...newReport,
+                    transcription_confidence: parseFloat(e.target.value) || 0,
+                  })
+                }
+              />
+            </div>
+            <textarea
+              rows={2}
+              required
+              className="w-full rounded-md border border-[#DDE3DF] px-3 py-2 text-xs"
+              placeholder="Enter report text (e.g., 'Overturned truck 400m north of toll plaza, 2 people trapped, engine smoke visible')"
+              value={newReport.original_text}
+              onChange={(e) => setNewReport({ ...newReport, original_text: e.target.value })}
+            />
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <input
+                type="number"
+                step="0.0001"
+                className="w-32 rounded-md border border-[#DDE3DF] px-3 py-2"
+                placeholder="Latitude"
+                value={newReport.latitude}
+                onChange={(e) =>
+                  setNewReport({ ...newReport, latitude: parseFloat(e.target.value) || 0 })
+                }
+              />
+              <input
+                type="number"
+                step="0.0001"
+                className="w-32 rounded-md border border-[#DDE3DF] px-3 py-2"
+                placeholder="Longitude"
+                value={newReport.longitude}
+                onChange={(e) =>
+                  setNewReport({ ...newReport, longitude: parseFloat(e.target.value) || 0 })
+                }
+              />
+              <input
+                className="flex-1 rounded-md border border-[#DDE3DF] px-3 py-2"
+                placeholder="Forwarded From Report ID (optional)"
+                value={newReport.forwarded_from}
+                onChange={(e) => setNewReport({ ...newReport, forwarded_from: e.target.value })}
+              />
               <button
-                onClick={handleLoadDemo}
+                type="submit"
                 disabled={loading}
-                className="btn btn-light btn-sm fw-semibold d-flex align-items-center gap-2"
+                className="rounded-md bg-[#287A55] px-4 py-2 font-semibold text-white hover:bg-[#1E5E41] cursor-pointer"
               >
-                <Play size={15} />
-                Load 15-Report Demo
+                Ingest &amp; Analyze
               </button>
-              <button
-                onClick={handleReset}
-                disabled={loading}
-                className="btn btn-outline-light btn-sm d-flex align-items-center gap-2"
-              >
-                <RefreshCw size={15} />
-                Reset
-              </button>
+            </div>
+          </form>
+        )}
+
+        {/* KPI Row */}
+        {summary && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <KpiCard title="Total Reports" value={summary.total_reports} />
+            <KpiCard title="Active Incidents" value={summary.active_incidents} accent="text-[#176B5B]" />
+            <KpiCard title="Disputed Claims" value={summary.disputed_claims} accent="text-[#C43D3D]" />
+            <KpiCard title="Emerging Hazards" value={summary.emerging_hazards} accent="text-[#B7791F]" />
+            <KpiCard title="Flagged Spam" value={summary.flagged_spam} />
+            <KpiCard title="Awaiting Audio" value={summary.awaiting_audio_verification} accent="text-[#2B6CB0]" />
+          </div>
+        )}
+
+        {/* Screen: Comparison */}
+        {screen === "comparison" && (
+          <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+            <h2 className="text-base font-bold mb-4">
+              Why Incident Fusion? — Summarization Hides Contradictions, Incident Fusion Exposes Them
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead className="border-b border-[#DDE3DF] bg-[#EEF1EF] text-[#54615C] uppercase">
+                  <tr>
+                    <th className="p-3">Dimension</th>
+                    <th className="p-3">Plain LLM Summarizer</th>
+                    <th className="p-3 text-[#176B5B]">Incident Fusion</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DDE3DF]">
+                  <tr>
+                    <td className="p-3 font-semibold">Conflicting Injury Counts (2 vs 5)</td>
+                    <td className="p-3 text-[#C43D3D]">Averages to &ldquo;3–4 injured&rdquo;, hiding low-confidence audio</td>
+                    <td className="p-3 font-semibold text-[#287A55]">Preserves both 2 and 5, marks Unverified, shows 42% ASR confidence</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-semibold">Vehicle Disagreement (Truck vs Bus)</td>
+                    <td className="p-3 text-[#C43D3D]">Picks one vehicle arbitrarily</td>
+                    <td className="p-3 font-semibold text-[#287A55]">Flags as Disputed between comparable independent witnesses</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-semibold">Forwarded WhatsApp / Repeated Calls</td>
+                    <td className="p-3 text-[#C43D3D]">Counts 3 reports as 3 independent confirmations</td>
+                    <td className="p-3 font-semibold text-[#287A55]">Marks R05 &amp; R06 as Dependent on R01</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-semibold">Emerging Engine Smoke</td>
+                    <td className="p-3 text-[#C43D3D]">Confuses earlier &ldquo;no fire&rdquo; with later &ldquo;smoke&rdquo;</td>
+                    <td className="p-3 font-semibold text-[#287A55]">Tracks Evolution = Escalated while Evidence = Unverified</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          {error && (
-            <div className="alert alert-danger" role="alert">
-              {error}
-            </div>
-          )}
+        )}
 
-          {/* Live Report Ingestion Form */}
-          {showNewReport && (
-            <div className="card border-primary mb-4">
-              <div className="card-body">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="card-title fw-bold mb-0 text-primary">
-                    Ingest New Incident Report (Live Pipeline)
-                  </h5>
-                  <button
-                    type="button"
-                    onClick={() => setShowNewReport(false)}
-                    className="btn btn-sm btn-light"
-                  >
-                    Close
-                  </button>
-                </div>
-                <form onSubmit={handleSubmitNewReport} className="row g-3">
-                  <div className="col-md-3">
-                    <input
-                      className="form-control form-control-sm"
-                      placeholder="Source ID (e.g. CALLER_401)"
-                      value={newReport.source_id}
-                      onChange={(e) => setNewReport({ ...newReport, source_id: e.target.value })}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <select
-                      aria-label="Source Type"
-                      className="form-select form-select-sm"
-                      value={newReport.source_type}
-                      onChange={(e) => setNewReport({ ...newReport, source_type: e.target.value })}
+        {/* Screen: Live Map & GIS */}
+        {screen === "map" && (
+          <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+            <h2 className="text-base font-bold mb-3 flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#C43D3D]" />
+              Full-Screen Spatio-Temporal GIS Map (350m Cluster Radii)
+            </h2>
+            <Suspense fallback={<div className="p-8 text-center text-xs text-[#54615C]">Loading map...</div>}>
+              <IncidentMap incidents={incidents} selectedId={selectedId} onSelect={selectIncident} height="520px" />
+            </Suspense>
+          </div>
+        )}
+
+        {/* Screen: Evidence & Reports */}
+        {screen === "evidence" && detail && (
+          <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+            <h2 className="text-base font-bold mb-4 flex items-center gap-2">
+              <Radio className="h-4 w-4 text-[#2B6CB0]" />
+              Evidence &amp; Source Independence — {detail.incident.title} ({detail.reports.length} reports)
+            </h2>
+            <div className="space-y-2.5">
+              {detail.reports.map((r) => (
+                <div key={r.id} className="rounded-md border border-[#DDE3DF] bg-[#F5F6F4] p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#176B5B]">{r.id}</span>
+                      <span className="text-[#54615C]">{r.source_id}</span>
+                      <span className="rounded border border-[#DDE3DF] bg-white px-1.5 py-0.5 text-[10px]">
+                        {r.original_language.toUpperCase()}
+                      </span>
+                      <span className="rounded border border-[#DDE3DF] bg-white px-1.5 py-0.5 text-[10px]">
+                        {r.source_channel}
+                      </span>
+                    </div>
+                    <span
+                      className={`font-semibold ${
+                        r.independence_status === "Independent"
+                          ? "text-[#287A55]"
+                          : r.independence_status === "Dependent"
+                          ? "text-[#C43D3D]"
+                          : "text-[#B7791F]"
+                      }`}
                     >
-                      <option value="eyewitness">Eyewitness</option>
-                      <option value="passing_motorist">Passing Motorist</option>
-                      <option value="stopped_witness">Stopped Witness</option>
-                      <option value="secondary_source">Secondary / Forwarded</option>
-                      <option value="unknown">Unknown</option>
-                    </select>
+                      {r.independence_status} ({r.source_relationship})
+                    </span>
                   </div>
-                  <div className="col-md-3">
-                    <select
-                      aria-label="Language"
-                      className="form-select form-select-sm"
-                      value={newReport.original_language}
-                      onChange={(e) => setNewReport({ ...newReport, original_language: e.target.value })}
-                    >
-                      <option value="en">English (en)</option>
-                      <option value="ta">Tamil (ta)</option>
-                      <option value="hi">Hindi (hi)</option>
-                      <option value="ta-en">Code-mixed (ta-en)</option>
-                    </select>
-                  </div>
-                  <div className="col-md-3">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="1"
-                      className="form-control form-control-sm"
-                      placeholder="Confidence (0-1)"
-                      value={newReport.transcription_confidence}
-                      onChange={(e) =>
-                        setNewReport({
-                          ...newReport,
-                          transcription_confidence: parseFloat(e.target.value) || 0,
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="col-12">
-                    <textarea
-                      rows={2}
-                      required
-                      className="form-control form-control-sm"
-                      placeholder="Enter report text (e.g., 'Overturned truck 400m north of toll plaza, 2 people trapped, engine smoke visible')"
-                      value={newReport.original_text}
-                      onChange={(e) => setNewReport({ ...newReport, original_text: e.target.value })}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <input
-                      type="number"
-                      step="0.0001"
-                      className="form-control form-control-sm"
-                      placeholder="Latitude"
-                      value={newReport.latitude}
-                      onChange={(e) =>
-                        setNewReport({ ...newReport, latitude: parseFloat(e.target.value) || 0 })
-                      }
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <input
-                      type="number"
-                      step="0.0001"
-                      className="form-control form-control-sm"
-                      placeholder="Longitude"
-                      value={newReport.longitude}
-                      onChange={(e) =>
-                        setNewReport({ ...newReport, longitude: parseFloat(e.target.value) || 0 })
-                      }
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <input
-                      className="form-control form-control-sm"
-                      placeholder="Forwarded From Report ID (optional)"
-                      value={newReport.forwarded_from}
-                      onChange={(e) => setNewReport({ ...newReport, forwarded_from: e.target.value })}
-                    />
-                  </div>
-                  <div className="col-md-2">
-                    <button type="submit" disabled={loading} className="btn btn-success btn-sm w-100">
-                      Ingest & Analyze
-                    </button>
-                  </div>
-                </form>
-              </div>
+                  <p className="mt-2 text-[#202A27]">{r.translated_text}</p>
+                  {r.original_text !== r.translated_text && (
+                    <p className="mt-1 italic text-[#54615C]">Orig: {r.original_text}</p>
+                  )}
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* KPI Summary Row */}
-          {summary && (
-            <div className="row g-3 mb-4">
-              <KpiCard title="Total Reports" value={summary.total_reports} color="primary" />
-              <KpiCard title="Active Incidents" value={summary.active_incidents} color="info" />
-              <KpiCard title="Disputed Claims" value={summary.disputed_claims} color="danger" />
-              <KpiCard title="Emerging Hazards" value={summary.emerging_hazards} color="warning" />
-              <KpiCard title="Flagged Spam" value={summary.flagged_spam} color="secondary" />
-              <KpiCard title="Awaiting Audio" value={summary.awaiting_audio_verification} color="dark" />
-            </div>
-          )}
-
-          {/* Tabbed Intelligence Workspace (my-library: 08-tabs & 13-comparison-table) */}
-          <ul className="nav nav-pills mb-4 gap-2">
-            <li className="nav-item">
-              <button
-                className={`nav-link ${activeTab === "overview" ? "active" : "bg-white border text-dark"}`}
-                onClick={() => setActiveTab("overview")}
-              >
-                Overview & Live Map
-              </button>
-            </li>
-            <li className="nav-item">
-              <button
-                className={`nav-link ${activeTab === "comparison" ? "active" : "bg-white border text-dark"}`}
-                onClick={() => setActiveTab("comparison")}
-              >
-                Plain LLM vs IncidentFusion
-              </button>
-            </li>
-          </ul>
-
-          {activeTab === "comparison" && (
-            <div className="card mb-4 if-fade-in">
-              <div className="card-body">
-                <h5 className="card-title fw-bold mb-3">
-                  Why IncidentFusion? — Summarization Hides Contradictions, IncidentFusion Exposes Them
-                </h5>
-                <div className="table-responsive">
-                  <table className="table table-bordered align-middle mb-0 fs-3">
-                    <thead className="table-light">
-                      <tr>
-                        <th>Dimension</th>
-                        <th>Plain LLM Summarizer</th>
-                        <th className="text-primary">IncidentFusion 3.0</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="fw-semibold">Conflicting Injury Counts (2 vs 5)</td>
-                        <td className="text-danger">Averages to "3–4 injured", hiding low-confidence transcript</td>
-                        <td className="text-success fw-semibold">Preserves both 2 and 5, marks Unverified, shows 42% ASR confidence</td>
-                      </tr>
-                      <tr>
-                        <td className="fw-semibold">Vehicle Disagreement (Truck vs Bus)</td>
-                        <td className="text-danger">Picks one vehicle arbitrarily</td>
-                        <td className="text-success fw-semibold">Flags as Disputed between comparable independent witnesses</td>
-                      </tr>
-                      <tr>
-                        <td className="fw-semibold">Forwarded WhatsApp / Repeated Calls</td>
-                        <td className="text-danger">Counts 3 reports as 3 independent confirmations</td>
-                        <td className="text-success fw-semibold">Marks R05 & R06 as Dependent on R01</td>
-                      </tr>
-                      <tr>
-                        <td className="fw-semibold">Emerging Engine Smoke</td>
-                        <td className="text-danger">Confuses earlier "no fire" with later "smoke"</td>
-                        <td className="text-success fw-semibold">Tracks Evolution = Escalated while Evidence = Unverified</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Screen: Live Map & GIS */}
-          {screen === "map" && (
-            <div className="card if-fade-in">
-              <div className="card-body">
-                <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                  <MapPin className="text-danger" size={18} />
-                  Full-Screen Spatio-Temporal GIS Map (350m Cluster Radii)
-                </h5>
-                <Suspense fallback={<div className="p-5 text-center text-muted">Loading map...</div>}>
-                  <IncidentMap incidents={incidents} selectedId={selectedId} onSelect={selectIncident} height="520px" />
-                </Suspense>
-              </div>
-            </div>
-          )}
-
-          {/* Screen: Resource Advisories */}
-          {screen === "advisories" && detail && (
-            <div className="card if-fade-in">
-              <div className="card-body">
-                <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                  <AlertTriangle className="text-warning" size={18} />
-                  Human-in-the-Loop Resource Advisories — {detail.incident.title}
-                </h5>
-                <div className="row g-3">
-                  {detail.advisories.map((adv) => (
-                    <div key={adv.id} className="col-md-6">
-                      <div className="p-3 rounded border bg-light-subtle">
-                        <div className="d-flex justify-content-between align-items-center">
-                          <span className="fw-bold text-uppercase">{adv.advisory_type.replace(/_/g, " ")}</span>
-                          <span className={`badge ${adv.approval_status === "approved" ? "bg-success" : adv.approval_status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>
-                            {adv.approval_status}
-                          </span>
-                        </div>
-                        <p className="text-muted mt-2 mb-3">{adv.explanation}</p>
-                        {adv.approval_status === "pending" && (
-                          <div className="d-flex gap-2">
-                            <button onClick={() => handleAdvisoryDecision(adv.id, "approved")} className="btn btn-success btn-sm flex-fill">Approve</button>
-                            <button onClick={() => handleAdvisoryDecision(adv.id, "rejected")} className="btn btn-danger btn-sm flex-fill">Reject</button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Screen 2: Evidence & Reports */}
-          {screen === "evidence" && detail && (
-            <div className="row g-4 if-fade-in">
-              <div className="col-12">
-                <div className="card">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                      <Radio className="text-info" size={18} />
-                      Evidence &amp; Source Independence — {detail.incident.title} ({detail.reports.length} reports)
-                    </h5>
-                    <div className="d-flex flex-column gap-2">
-                      {detail.reports.map((r) => (
-                        <div key={r.id} className="p-3 rounded border bg-white fs-2">
-                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div className="d-flex align-items-center gap-2">
-                              <span className="fw-bold text-primary">{r.id}</span>
-                              <span className="text-muted">{r.source_id}</span>
-                              <span className="badge bg-light text-dark border">{r.original_language.toUpperCase()}</span>
-                              <span className="badge bg-light text-dark border">{r.source_channel}</span>
-                            </div>
-                            <span className={`fw-semibold ${r.independence_status === "Independent" ? "text-success" : r.independence_status === "Dependent" ? "text-danger" : "text-warning"}`}>
-                              {r.independence_status} ({r.source_relationship})
-                            </span>
-                          </div>
-                          <p className="mb-1 mt-2 text-dark">{r.translated_text}</p>
-                          {r.original_text !== r.translated_text && (
-                            <small className="text-muted fst-italic">Orig: {r.original_text}</small>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+        {/* Screen: Resource Advisories */}
+        {screen === "advisories" && detail && (
+          <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+            <h2 className="text-base font-bold mb-4 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-[#B7791F]" />
+              Human-in-the-Loop Resource Advisories — {detail.incident.title}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {detail.advisories.map((adv) => (
+                <div key={adv.id} className="rounded-md border border-[#DDE3DF] bg-[#F5F6F4] p-4 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold uppercase">{adv.advisory_type.replace(/_/g, " ")}</span>
+                    <span className="rounded bg-white border border-[#DDE3DF] px-2 py-0.5 font-semibold">
+                      {adv.approval_status}
+                    </span>
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Screen 3: Audit & Review Queue */}
-          {screen === "audit" && detail && (
-            <div className="row g-4 if-fade-in">
-              <div className="col-lg-6">
-                <div className="card h-100">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                      <History className="text-secondary" size={18} />
-                      Audit Timeline ({detail.audit_events.length})
-                    </h5>
-                    <div className="d-flex flex-column gap-2">
-                      {detail.audit_events.map((au) => (
-                        <div key={au.id} className="p-2 rounded border bg-light-subtle fs-2">
-                          <div className="d-flex justify-content-between text-primary fw-semibold">
-                            <span>{au.event_type}</span>
-                            <span className="text-muted">{au.actor}</span>
-                          </div>
-                          <p className="mb-0 mt-1 text-dark">{au.explanation}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="card h-100">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-3">
-                      Human Review Queue ({reviewQueue.length})
-                    </h5>
-                    <div className="d-flex flex-column gap-2">
-                      {reviewQueue.map((r) => (
-                        <div key={r.id} className="p-3 rounded border bg-light-subtle d-flex justify-content-between align-items-start gap-2 fs-2">
-                          <div>
-                            <span className="fw-bold text-primary">{r.id}</span>{" "}
-                            <span className="text-muted">({r.source_channel})</span>
-                            <p className="mb-0 mt-1 text-dark">{r.original_text}</p>
-                          </div>
-                          <span className="badge bg-warning text-dark">{r.processing_status}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Main Incident Detail Grid */}
-          {screen === "dashboard" && activeTab === "overview" && detail ? (
-            <div className="row g-4">
-              {/* Left 8 Columns: Map, Claim-Level Evidence, Reports */}
-              <div className="col-lg-8">
-                <div className="card mb-4">
-                  <div className="card-body">
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                      <h5 className="card-title fw-bold mb-0 d-flex align-items-center gap-2">
-                        <MapPin className="text-danger" size={18} />
-                        Live Spatio-Temporal Incident Map
-                      </h5>
-                      <div className="d-flex align-items-center gap-2">
-                        <button
-                          onClick={() => setIs3dMap(!is3dMap)}
-                          className={`btn btn-sm ${is3dMap ? "btn-primary" : "btn-outline-dark"}`}
-                        >
-                          {is3dMap ? "3D GIS View: ON" : "2D Flat View"}
-                        </button>
-                      </div>
-                    </div>
-                    <div className={is3dMap ? "gis-3d-map rounded" : ""}>
-                      <Suspense
-                        fallback={
-                          <div className="p-5 text-center text-muted bg-light rounded">
-                            Loading interactive map...
-                          </div>
-                        }
-                      >
-                        <IncidentMap
-                          incidents={incidents}
-                          selectedId={selectedId}
-                          onSelect={selectIncident}
-                        />
-                      </Suspense>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Claim-Level Evidence */}
-                <div className="card mb-4">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                      <FileText className="text-primary" size={18} />
-                      Claim-Level Evidence Assessment — {detail.incident.title}
-                    </h5>
-                    <div className="d-flex flex-column gap-3">
-                      {detail.claim_summaries.map((cs) => (
-                        <div key={cs.category} className="p-3 rounded border bg-light-subtle">
-                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <span className="fw-bold text-uppercase fs-3 text-dark">
-                              {cs.category.replace(/_/g, " ")}
-                            </span>
-                            <div className="d-flex gap-2">
-                              <span className={STATUS_BADGE[cs.evidence_status] || "badge bg-secondary"}>
-                                {cs.evidence_status}
-                              </span>
-                              <span className={EVOLUTION_BADGE[cs.evolution_state] || "badge bg-secondary"}>
-                                {cs.evolution_state}
-                              </span>
-                            </div>
-                          </div>
-                          <p className="text-muted fs-3 mt-2 mb-2">{cs.explanation}</p>
-                          <div className="d-flex flex-column gap-1">
-                            {cs.preserved_values.map((pv) => (
-                              <div
-                                key={pv.claim_id}
-                                className="d-flex justify-content-between align-items-center px-3 py-2 rounded bg-white border fs-2"
-                              >
-                                <div>
-                                  <span className="fw-bold text-primary">{pv.report_id}</span>{" "}
-                                  <span className="text-muted">({pv.source_id})</span>:{" "}
-                                  <span className="fw-semibold text-dark">{pv.normalized_value}</span>
-                                </div>
-                                <div className="text-muted">
-                                  Ind:{" "}
-                                  <strong
-                                    className={
-                                      pv.independence_status === "Independent"
-                                        ? "text-success"
-                                        : pv.independence_status === "Dependent"
-                                        ? "text-danger"
-                                        : "text-warning"
-                                    }
-                                  >
-                                    {pv.independence_status}
-                                  </strong>{" "}
-                                  • Conf: {Math.round(pv.confidence * 100)}%
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Linked Reports */}
-                <div className="card">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                      <Radio className="text-info" size={18} />
-                      Linked Reports & Source Independence ({detail.reports.length})
-                    </h5>
-                    <div className="d-flex flex-column gap-2" style={{ maxHeight: "340px", overflowY: "auto" }}>
-                      {detail.reports.map((r) => (
-                        <div key={r.id} className="p-3 rounded border bg-white fs-2">
-                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div className="d-flex align-items-center gap-2">
-                              <span className="fw-bold text-primary">{r.id}</span>
-                              <span className="text-muted">{r.source_id}</span>
-                              <span className="badge bg-light text-dark border">
-                                {r.original_language.toUpperCase()}
-                              </span>
-                              <span className="badge bg-light text-dark border">{r.source_channel}</span>
-                            </div>
-                            <span
-                              className={`fw-semibold ${
-                                r.independence_status === "Independent"
-                                  ? "text-success"
-                                  : r.independence_status === "Dependent"
-                                  ? "text-danger"
-                                  : "text-warning"
-                              }`}
-                            >
-                              {r.independence_status} ({r.source_relationship})
-                            </span>
-                          </div>
-                          <p className="mb-1 mt-2 text-dark">{r.translated_text}</p>
-                          {r.original_text !== r.translated_text && (
-                            <small className="text-muted fst-italic">Orig: {r.original_text}</small>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right 4 Columns: Callbacks, Advisories, Responder Confirm, Audit */}
-              <div className="col-lg-4">
-                {detail.callback_prompts.length > 0 && (
-                  <div className="card border-warning mb-4">
-                    <div className="card-body">
-                      <h6 className="card-title fw-bold text-warning d-flex align-items-center gap-2">
-                        <PhoneCall size={16} />
-                        Targeted Callback Questions
-                      </h6>
-                      <ul className="list-unstyled mb-0 d-flex flex-column gap-2 fs-2">
-                        {detail.callback_prompts.map((q, idx) => (
-                          <li key={idx} className="p-2 rounded bg-warning-subtle text-dark">
-                            "{q}"
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
-
-                {/* Resource Advisories */}
-                <div className="card mb-4">
-                  <div className="card-body">
-                    <h5 className="card-title fw-bold mb-1 d-flex align-items-center gap-2">
-                      <AlertTriangle className="text-warning" size={18} />
-                      Resource Advisories
-                    </h5>
-                    <p className="text-muted fs-2 mb-3">
-                      Suggestions only. Authorized dispatcher approval required.
-                    </p>
-                    <div className="d-flex flex-column gap-3">
-                      {detail.advisories.map((adv) => (
-                        <div key={adv.id} className="p-3 rounded border bg-light-subtle fs-2">
-                          <div className="d-flex justify-content-between align-items-center">
-                            <span className="fw-bold text-uppercase">
-                              {adv.advisory_type.replace(/_/g, " ")}
-                            </span>
-                            <span
-                              className={`badge ${
-                                adv.approval_status === "approved"
-                                  ? "bg-success"
-                                  : adv.approval_status === "rejected"
-                                  ? "bg-danger"
-                                  : "bg-warning text-dark"
-                              }`}
-                            >
-                              {adv.approval_status}
-                            </span>
-                          </div>
-                          <p className="text-muted mt-2 mb-2">{adv.explanation}</p>
-                          {adv.approval_status === "pending" && (
-                            <div className="d-flex gap-2">
-                              <button
-                                onClick={() => handleAdvisoryDecision(adv.id, "approved")}
-                                className="btn btn-success btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
-                              >
-                                <Check size={14} /> Approve
-                              </button>
-                              <button
-                                onClick={() => handleAdvisoryDecision(adv.id, "rejected")}
-                                className="btn btn-danger btn-sm flex-fill d-flex align-items-center justify-content-center gap-1"
-                              >
-                                <X size={14} /> Reject
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Authorized Responder Confirmation */}
-                <div className="card mb-4">
-                  <div className="card-body">
-                    <h6 className="card-title fw-bold mb-1 d-flex align-items-center gap-2">
-                      <CheckCircle2 className="text-primary" size={16} />
-                      Authorized Responder Confirmation
-                    </h6>
-                    <p className="text-muted fs-2 mb-3">
-                      Updates status to Responder-confirmed while preserving prior reports.
-                    </p>
-                    <div className="d-flex flex-column gap-2">
-                      <label htmlFor="responder-category" className="visually-hidden">
-                        Claim Category
-                      </label>
-                      <select
-                        id="responder-category"
-                        aria-label="Claim Category"
-                        className="form-select form-select-sm"
-                        value={respCat}
-                        onChange={(e) => setRespCat(e.target.value)}
-                      >
-                        <option value="vehicle_type">Vehicle Type</option>
-                        <option value="injury_count">Injury Count</option>
-                        <option value="fire_smoke_risk">Fire / Smoke Risk</option>
-                        <option value="trapped_persons">Trapped Persons</option>
-                        <option value="location_direction">Location & Direction</option>
-                      </select>
-                      <input
-                        aria-label="Confirmed value"
-                        className="form-control form-control-sm"
-                        placeholder="Confirmed value (e.g. bus, 3, engine_smoke)"
-                        value={respVal}
-                        onChange={(e) => setRespVal(e.target.value)}
-                      />
+                  <p className="mt-2 text-[#54615C]">{adv.explanation}</p>
+                  {adv.approval_status === "pending" && (
+                    <div className="mt-3 flex gap-2">
                       <button
-                        onClick={() => {
-                          if (respVal.trim()) {
-                            handleResponderConfirm(respCat, respVal.trim());
-                            setRespVal("");
-                          }
-                        }}
-                        className="btn btn-primary btn-sm w-100"
+                        onClick={() => handleAdvisoryDecision(adv.id, "approved")}
+                        className="flex-1 rounded bg-[#287A55] py-1.5 font-semibold text-white hover:bg-[#1E5E41] cursor-pointer"
                       >
-                        Submit Responder Confirmation
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleAdvisoryDecision(adv.id, "rejected")}
+                        className="flex-1 rounded bg-[#C43D3D] py-1.5 font-semibold text-white hover:bg-[#9E2B2B] cursor-pointer"
+                      >
+                        Reject
                       </button>
                     </div>
-                  </div>
+                  )}
                 </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-                {/* Audit Timeline */}
-                <div className="card">
-                  <div className="card-body">
-                    <h6 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
-                      <History className="text-secondary" size={16} />
-                      Audit Timeline
-                    </h6>
-                    <div className="d-flex flex-column gap-2" style={{ maxHeight: "240px", overflowY: "auto" }}>
-                      {detail.audit_events.map((au) => (
-                        <div key={au.id} className="p-2 rounded border bg-light-subtle fs-2">
-                          <div className="d-flex justify-content-between text-primary fw-semibold">
-                            <span>{au.event_type}</span>
-                            <span className="text-muted">{au.actor}</span>
-                          </div>
-                          <p className="mb-0 mt-1 text-dark">{au.explanation}</p>
-                        </div>
-                      ))}
+        {/* Screen: Audit & Review Queue */}
+        {screen === "audit" && detail && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+              <h2 className="text-base font-bold mb-3 flex items-center gap-2">
+                <History className="h-4 w-4 text-[#54615C]" />
+                Audit Timeline ({detail.audit_events.length})
+              </h2>
+              <div className="space-y-2 text-xs">
+                {detail.audit_events.map((au) => (
+                  <div key={au.id} className="rounded border border-[#DDE3DF] bg-[#F5F6F4] p-2.5">
+                    <div className="flex justify-between font-semibold text-[#176B5B]">
+                      <span>{au.event_type}</span>
+                      <span className="text-[#54615C]">{au.actor}</span>
                     </div>
+                    <p className="mt-1 text-[#202A27]">{au.explanation}</p>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
-          ) : screen === "dashboard" && activeTab === "overview" ? (
-            <div className="card" style={{ minHeight: "220px" }}>
-              <div className="card-body text-center py-5 d-flex align-items-center justify-content-center">
-                <p className="text-muted mb-0">
-                  No incidents loaded yet. Click <strong>"Load 15-Report Demo"</strong> above or{" "}
-                  <strong>"Submit Live Report"</strong> in the sidebar.
-                </p>
+            <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+              <h2 className="text-base font-bold mb-3">
+                Human Review Queue ({reviewQueue.length})
+              </h2>
+              <div className="space-y-2 text-xs">
+                {reviewQueue.map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex items-start justify-between gap-2 rounded border border-[#DDE3DF] bg-[#F5F6F4] p-3"
+                  >
+                    <div>
+                      <span className="font-bold text-[#176B5B]">{r.id}</span>{" "}
+                      <span className="text-[#54615C]">({r.source_channel})</span>
+                      <p className="mt-1 text-[#202A27]">{r.original_text}</p>
+                    </div>
+                    <span className="rounded bg-[#FDF3E3] px-2 py-0.5 font-semibold text-[#7A4F10]">
+                      {r.processing_status}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-          ) : null}
+          </div>
+        )}
 
-          {/* Human Review Queue */}
-          {reviewQueue.length > 0 && (
-            <div className="card mt-4">
-              <div className="card-body">
-                <h5 className="card-title fw-bold mb-3">
-                  Human Review Queue (Spam / Unusable & Awaiting Audio Verification)
-                </h5>
-                <div className="row g-3">
-                  {reviewQueue.map((r) => (
-                    <div key={r.id} className="col-md-6">
-                      <div className="p-3 rounded border bg-light-subtle d-flex justify-content-between align-items-start gap-2 fs-2">
-                        <div>
-                          <span className="fw-bold text-primary">{r.id}</span>{" "}
-                          <span className="text-muted">({r.source_channel})</span>
-                          <p className="mb-0 mt-1 text-dark">{r.original_text}</p>
+        {/* Screen: Operations Dashboard */}
+        {screen === "dashboard" && detail && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="rounded-lg border border-[#DDE3DF] bg-white p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-sm font-bold flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-[#C43D3D]" />
+                    Live Spatio-Temporal Incident Map
+                  </h2>
+                  <span className="text-xs text-[#54615C]">Click a marker to inspect cluster</span>
+                </div>
+                <Suspense fallback={<div className="p-8 text-center text-xs text-[#54615C]">Loading map...</div>}>
+                  <IncidentMap incidents={incidents} selectedId={selectedId} onSelect={selectIncident} />
+                </Suspense>
+              </div>
+
+              <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+                <h2 className="text-sm font-bold mb-4 flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-[#176B5B]" />
+                  Claim-Level Evidence Assessment — {detail.incident.title}
+                </h2>
+                <div className="space-y-3">
+                  {detail.claim_summaries.map((cs) => (
+                    <div key={cs.category} className="rounded-md border border-[#DDE3DF] bg-[#F5F6F4] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                          {cs.category.replace(/_/g, " ")}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${STATUS_BADGE[cs.evidence_status] || ""}`}>
+                            {cs.evidence_status}
+                          </span>
+                          <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${EVOLUTION_BADGE[cs.evolution_state] || ""}`}>
+                            {cs.evolution_state}
+                          </span>
                         </div>
-                        <span className="badge bg-warning text-dark">{r.processing_status}</span>
+                      </div>
+                      <p className="mt-2 text-xs text-[#54615C]">{cs.explanation}</p>
+                      <div className="mt-3 space-y-1.5">
+                        {cs.preserved_values.map((pv) => (
+                          <div
+                            key={pv.claim_id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#DDE3DF] bg-white px-3 py-1.5 text-xs"
+                          >
+                            <div>
+                              <span className="font-bold text-[#176B5B]">{pv.report_id}</span>{" "}
+                              <span className="text-[#54615C]">({pv.source_id})</span>:{" "}
+                              <span className="font-semibold">{pv.normalized_value}</span>
+                            </div>
+                            <div className="text-[#54615C]">
+                              Ind:{" "}
+                              <strong
+                                className={
+                                  pv.independence_status === "Independent"
+                                    ? "text-[#287A55]"
+                                    : pv.independence_status === "Dependent"
+                                    ? "text-[#C43D3D]"
+                                    : "text-[#B7791F]"
+                                }
+                              >
+                                {pv.independence_status}
+                              </strong>{" "}
+                              • Conf: {Math.round(pv.confidence * 100)}%
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-          )}
-        </main>
-        </MorphingCursor>
-        </MeteorShower>
-      </div>
 
-      {/* Command Palette Modal (my-library: 04-command-palette) */}
+            {/* Right Column */}
+            <div className="space-y-6">
+              {detail.callback_prompts.length > 0 && (
+                <div className="rounded-lg border border-[#B7791F]/40 bg-[#FDF3E3] p-4">
+                  <h3 className="text-xs font-bold text-[#7A4F10] flex items-center gap-2 mb-2">
+                    <PhoneCall className="h-4 w-4" />
+                    Targeted Callback Questions
+                  </h3>
+                  <ul className="space-y-2 text-xs">
+                    {detail.callback_prompts.map((q, idx) => (
+                      <li key={idx} className="rounded bg-white/80 p-2 border border-[#B7791F]/20">
+                        &ldquo;{q}&rdquo;
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+                <h2 className="text-sm font-bold mb-1 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-[#B7791F]" />
+                  Resource Advisories
+                </h2>
+                <p className="text-xs text-[#54615C] mb-3">
+                  Suggestions only. Authorized dispatcher approval required.
+                </p>
+                <div className="space-y-3">
+                  {detail.advisories.map((adv) => (
+                    <div key={adv.id} className="rounded-md border border-[#DDE3DF] bg-[#F5F6F4] p-3 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold uppercase">{adv.advisory_type.replace(/_/g, " ")}</span>
+                        <span className="rounded bg-white border border-[#DDE3DF] px-2 py-0.5 text-[11px] font-semibold">
+                          {adv.approval_status}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[#54615C]">{adv.explanation}</p>
+                      {adv.approval_status === "pending" && (
+                        <div className="mt-2.5 flex gap-2">
+                          <button
+                            onClick={() => handleAdvisoryDecision(adv.id, "approved")}
+                            className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-[#287A55] py-1.5 font-semibold text-white hover:bg-[#1E5E41] cursor-pointer"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Approve
+                          </button>
+                          <button
+                            onClick={() => handleAdvisoryDecision(adv.id, "rejected")}
+                            className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-[#C43D3D] py-1.5 font-semibold text-white hover:bg-[#9E2B2B] cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" /> Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#DDE3DF] bg-white p-5">
+                <h2 className="text-sm font-bold mb-1 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#2B6CB0]" />
+                  Authorized Responder Confirmation
+                </h2>
+                <p className="text-xs text-[#54615C] mb-3">
+                  Updates status to Responder-confirmed while preserving prior reports.
+                </p>
+                <div className="space-y-2 text-xs">
+                  <label htmlFor="responder-category" className="sr-only">
+                    Claim Category
+                  </label>
+                  <select
+                    id="responder-category"
+                    aria-label="Claim Category"
+                    className="w-full rounded-md border border-[#DDE3DF] bg-white px-3 py-2"
+                    value={respCat}
+                    onChange={(e) => setRespCat(e.target.value)}
+                  >
+                    <option value="vehicle_type">Vehicle Type</option>
+                    <option value="injury_count">Injury Count</option>
+                    <option value="fire_smoke_risk">Fire / Smoke Risk</option>
+                    <option value="trapped_persons">Trapped Persons</option>
+                    <option value="location_direction">Location &amp; Direction</option>
+                  </select>
+                  <input
+                    aria-label="Confirmed value"
+                    className="w-full rounded-md border border-[#DDE3DF] px-3 py-2"
+                    placeholder="Confirmed value (e.g. bus, 3, engine_smoke)"
+                    value={respVal}
+                    onChange={(e) => setRespVal(e.target.value)}
+                  />
+                  <button
+                    onClick={() => {
+                      if (respVal.trim()) {
+                        handleResponderConfirm(respCat, respVal.trim());
+                        setRespVal("");
+                      }
+                    }}
+                    className="w-full rounded-md bg-[#176B5B] py-2 font-semibold text-white hover:bg-[#0E473C] cursor-pointer"
+                  >
+                    Submit Responder Confirmation
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Command Palette (Ctrl+K) */}
       {cmdOpen && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-start justify-content-center pt-5"
-          style={{ background: "rgba(15, 23, 42, 0.65)", zIndex: 1050 }}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20 px-4"
           onClick={() => setCmdOpen(false)}
         >
           <div
-            className="card shadow-lg w-100 mx-3 if-fade-in"
-            style={{ maxWidth: "520px" }}
+            className="w-full max-w-lg rounded-lg border border-[#DDE3DF] bg-white p-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="card-body p-3">
-              <input
-                autoFocus
-                className="form-control mb-3"
-                placeholder="Type a command (e.g., demo, report, comparison, INC-001)..."
-                value={cmdQuery}
-                onChange={(e) => setCmdQuery(e.target.value)}
-              />
-              <div className="d-flex flex-column gap-1">
-                {[
-                  { label: "Load 15-Report Demo", action: handleLoadDemo },
-                  { label: "Submit Live Report", action: () => setShowNewReport(true) },
-                  { label: "View Plain LLM vs IncidentFusion Comparison", action: () => setActiveTab("comparison") },
-                  { label: "View Overview & Live Map", action: () => setActiveTab("overview") },
-                  ...incidents.map((i) => ({
-                    label: `Inspect ${i.id} (${i.report_count} reports)`,
-                    action: () => {
-                      setActiveTab("overview");
-                      selectIncident(i.id);
-                    },
-                  })),
-                ]
-                  .filter((item) => item.label.toLowerCase().includes(cmdQuery.toLowerCase()))
-                  .map((item, idx) => (
-                    <button
-                      key={idx}
-                      className="btn btn-light text-start d-flex justify-content-between align-items-center"
-                      onClick={() => {
-                        item.action();
-                        setCmdOpen(false);
-                        setCmdQuery("");
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <kbd className="if-kbd">Enter</kbd>
-                    </button>
-                  ))}
-              </div>
+            <input
+              autoFocus
+              className="w-full rounded-md border border-[#DDE3DF] px-3 py-2 text-sm mb-3"
+              placeholder="Type a command (e.g., demo, report, comparison, INC-001)..."
+              value={cmdQuery}
+              onChange={(e) => setCmdQuery(e.target.value)}
+            />
+            <div className="space-y-1 text-xs">
+              {[
+                { label: "Load 15-Report Demo", action: handleLoadDemo },
+                { label: "Submit Live Report", action: () => setShowNewReport(true) },
+                ...navItems.map((n) => ({ label: `Go to ${n.label}`, action: () => setScreen(n.id) })),
+                ...incidents.map((i) => ({
+                  label: `Inspect ${i.id} (${i.report_count} reports)`,
+                  action: () => {
+                    setScreen("dashboard");
+                    selectIncident(i.id);
+                  },
+                })),
+              ]
+                .filter((item) => item.label.toLowerCase().includes(cmdQuery.toLowerCase()))
+                .map((item, idx) => (
+                  <button
+                    key={idx}
+                    className="w-full flex items-center justify-between rounded px-3 py-2 text-left hover:bg-[#EEF1EF] cursor-pointer"
+                    onClick={() => {
+                      item.action();
+                      setCmdOpen(false);
+                      setCmdQuery("");
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <kbd className="rounded border border-[#DDE3DF] bg-[#F5F6F4] px-1.5 py-0.5 text-[10px]">
+                      Enter
+                    </kbd>
+                  </button>
+                ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* Toast Notification (my-library: 07-toast) */}
       {toast && (
-        <div
-          className="position-fixed bottom-0 end-0 m-4 p-3 rounded shadow-lg text-white fw-semibold if-fade-in"
-          style={{
-            background: toast.type === "success" ? "var(--color-primary-600, #008540)" : "#1863dc",
-            zIndex: 1060,
-          }}
-        >
-          {toast.msg}
+        <div className="fixed bottom-4 right-4 z-50 rounded-md bg-[#176B5B] px-4 py-2.5 text-xs font-semibold text-white shadow-md">
+          {toast}
         </div>
       )}
     </div>
   );
 }
 
-function KpiCard({ title, value, color }) {
+function KpiCard({ title, value, accent = "text-[#202A27]" }) {
   return (
-    <div className="col-6 col-md-2">
-      <div className="card h-100 mb-0">
-        <div className="card-body p-3">
-          <div className="text-muted fs-2 fw-semibold">{title}</div>
-          <div className={`fs-6 fw-bolder text-${color} mt-1`}>{value}</div>
-        </div>
-      </div>
+    <div className="rounded-lg border border-[#DDE3DF] bg-white p-4">
+      <div className="text-xs font-medium text-[#54615C]">{title}</div>
+      <div className={`mt-1 text-2xl font-bold ${accent}`}>{value}</div>
     </div>
   );
 }
