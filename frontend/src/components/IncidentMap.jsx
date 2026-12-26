@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-export default function IncidentMap({ incidents, selectedId, onSelect, height = "340px" }) {
+export default function IncidentMap({ incidents, selectedId, onSelect, height = "360px" }) {
   const mapRef = useRef(null);
   const instanceRef = useRef(null);
   const layersRef = useRef([]);
@@ -10,16 +10,28 @@ export default function IncidentMap({ incidents, selectedId, onSelect, height = 
   useEffect(() => {
     if (!mapRef.current || instanceRef.current) return;
 
+    const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    });
+
+    const satellite = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19,
+      }
+    );
+
     const map = L.map(mapRef.current, {
       center: [12.7825, 79.9835],
       zoom: 15,
+      layers: [street],
       zoomControl: true,
     });
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19,
-    }).addTo(map);
+    L.control.layers({ "Street Map": street, "Satellite": satellite }).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
 
     instanceRef.current = map;
 
@@ -46,14 +58,13 @@ export default function IncidentMap({ incidents, selectedId, onSelect, height = 
         ? "#B7791F"
         : "#176B5B";
 
-      // Spatio-temporal cluster radius ring (350m)
       const radiusRing = L.circle([inc.latitude, inc.longitude], {
         radius: 350,
         color,
         weight: 1.5,
         dashArray: "5 5",
         fillColor: color,
-        fillOpacity: isSelected ? 0.14 : 0.06,
+        fillOpacity: isSelected ? 0.16 : 0.06,
       }).addTo(map);
 
       const marker = L.circleMarker([inc.latitude, inc.longitude], {
@@ -65,7 +76,7 @@ export default function IncidentMap({ incidents, selectedId, onSelect, height = 
       }).addTo(map);
 
       marker.bindPopup(
-        `<div style="font-family:sans-serif;font-size:12px;min-width:180px;">
+        `<div style="font-family:sans-serif;font-size:12px;min-width:190px;">
           <strong style="color:${color};">${inc.id}: ${inc.title}</strong><br/>
           <span>${inc.location}</span><br/>
           <span><strong>${inc.report_count}</strong> linked reports</span>

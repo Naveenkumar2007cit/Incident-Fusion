@@ -1,20 +1,21 @@
 import React, { useState, useEffect, Suspense, lazy } from "react";
 import {
-  ShieldAlert,
   CheckCircle2,
   AlertTriangle,
   Radio,
   FileText,
   Check,
   X,
-  RefreshCw,
-  Play,
   PhoneCall,
   History,
   MapPin,
   LayoutDashboard,
   PlusCircle,
 } from "lucide-react";
+import { Logo } from "./components/Logo";
+import { MorphingCursor } from "./components/effects/morphing-cursor";
+import { HalftoneTide } from "./components/effects/halftone-tide";
+import { MeteorShower } from "./components/effects/meteor-shower";
 
 const IncidentMap = lazy(() => import("./components/IncidentMap"));
 const API_BASE = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/api`;
@@ -222,7 +223,7 @@ export default function App() {
       {/* Clean Grey-Green Sidebar */}
       <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#DDE3DF] bg-[#EEF1EF] p-4 flex flex-col gap-5">
         <div className="flex items-center gap-2.5 px-2 pt-1">
-          <ShieldAlert className="h-6 w-6 text-[#176B5B]" />
+          <Logo size={30} />
           <span className="text-lg font-bold tracking-tight">
             Incident <span className="text-[#176B5B]">Fusion</span>
           </span>
@@ -286,44 +287,26 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main id="main-content" className="flex-1 p-5 lg:p-7 space-y-6 max-w-7xl">
-        {/* Top Banner (in-flow, never overlaps KPIs) */}
-        <div className="rounded-lg border border-[#176B5B]/20 bg-[#176B5B] p-5 text-white flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-lg font-bold tracking-tight">
-              Incident Fusion — Road Incident Intelligence
-            </h1>
-            <p className="text-xs text-[#E2F1EE] mt-0.5">
-              From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setCmdOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/25 cursor-pointer"
-            >
-              <span>Command</span>
-              <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">Ctrl+K</kbd>
-            </button>
-            <button
-              onClick={handleLoadDemo}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-1.5 text-xs font-semibold text-[#176B5B] hover:bg-[#E2F1EE] cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5" />
-              Load 15-Report Demo
-            </button>
-            <button
-              onClick={handleReset}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/40 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 cursor-pointer"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Reset
-            </button>
+      {/* Main Content with Background & Mouse Effects */}
+      <MeteorShower count={14} speed={0.5} tail={140} size={1.5} color="#176B5B" headColor="#2B6CB0" className="flex-1">
+      <MorphingCursor color="#176B5B" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
+      <main id="main-content" className="p-5 lg:p-7 space-y-6 max-w-7xl">
+        {/* Colored Top Banner with HalftoneTide */}
+        <HalftoneTide pitch={16} screens={2} calm={0.5} color="#96F1B6" crestColor="#FFFFFF" className="rounded-lg border border-[#176B5B]/20 bg-[#176B5B]">
+        <div className="p-5 text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Logo size={36} />
+            <div>
+              <h1 className="text-lg font-bold tracking-tight">
+                Incident Fusion — Road Incident Intelligence
+              </h1>
+              <p className="text-xs text-[#E2F1EE] mt-0.5">
+                From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
+              </p>
+            </div>
           </div>
         </div>
+        </HalftoneTide>
 
         {error && (
           <div className="rounded-lg border border-[#C43D3D]/40 bg-[#FCEAEA] p-3 text-xs text-[#8B2222]">
@@ -815,6 +798,8 @@ export default function App() {
           </div>
         )}
       </main>
+      </MorphingCursor>
+      </MeteorShower>
 
       {/* Command Palette (Ctrl+K) */}
       {cmdOpen && (
