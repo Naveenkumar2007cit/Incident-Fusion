@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 const IncidentMap = lazy(() => import("./components/IncidentMap"));
+import { MorphingCursor } from "./components/effects/morphing-cursor";
 const API_BASE = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/api`;
 
 const STATUS_BADGE = {
@@ -357,6 +358,7 @@ export default function App() {
         </header>
 
         {/* Main Content */}
+        <MorphingCursor color="var(--gis-primary, #176B5B)" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
         <main id="main-content" className="container-fluid py-4">
           {error && (
             <div className="alert alert-danger" role="alert">
@@ -879,6 +881,7 @@ export default function App() {
             </div>
           )}
         </main>
+        </MorphingCursor>
       </div>
 
       {/* Command Palette Modal (my-library: 04-command-palette) */}
