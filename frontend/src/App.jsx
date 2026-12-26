@@ -18,6 +18,7 @@ import {
 
 const IncidentMap = lazy(() => import("./components/IncidentMap"));
 import { MorphingCursor } from "./components/effects/morphing-cursor";
+import { HalftoneTide } from "./components/effects/halftone-tide";
 const API_BASE = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/api`;
 
 const STATUS_BADGE = {
@@ -318,8 +319,16 @@ export default function App() {
       {/* Main Body Wrapper */}
       <div className="body-wrapper">
         {/* Top Header */}
-        <header className="app-header bg-white border-bottom px-4 py-3">
-          <nav className="navbar navbar-expand-lg navbar-light d-flex justify-content-between align-items-center">
+        <header className="app-header bg-white border-bottom">
+          <HalftoneTide
+            pitch={16}
+            screens={2}
+            calm={0.5}
+            color="var(--gis-primary, #176B5B)"
+            crestColor="var(--gis-info, #2B6CB0)"
+            className="px-4 py-3"
+          >
+            <nav className="navbar navbar-expand-lg navbar-light d-flex justify-content-between align-items-center">
             <div>
               <h5 className="mb-0 fw-bold text-dark">
                 Evidence-Aware Road Incident Intelligence
@@ -355,6 +364,7 @@ export default function App() {
               </button>
             </div>
           </nav>
+          </HalftoneTide>
         </header>
 
         {/* Main Content */}
