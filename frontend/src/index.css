@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* WCAG 2.1 AA contrast overrides for Modernize Bootstrap */
+.text-muted {
+  color: #5a6679 !important;
+}
+.btn-info {
+  color: #007bbd !important;
+}
