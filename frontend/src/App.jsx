@@ -19,6 +19,7 @@ import {
 const IncidentMap = lazy(() => import("./components/IncidentMap"));
 import { MorphingCursor } from "./components/effects/morphing-cursor";
 import { HalftoneTide } from "./components/effects/halftone-tide";
+import { MeteorShower } from "./components/effects/meteor-shower";
 const API_BASE = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/api`;
 
 const STATUS_BADGE = {
@@ -341,6 +342,7 @@ export default function App() {
       {/* Main Body Wrapper */}
       <div className="body-wrapper">
         {/* Main Content */}
+        <MeteorShower count={14} speed={0.6} tail={140} size={1.5} color="var(--gis-primary, #176B5B)" headColor="var(--gis-info, #2B6CB0)" className="min-h-screen">
         <MorphingCursor color="var(--gis-primary, #176B5B)" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
         <main id="main-content" className="container-fluid py-4">
           {/* Colored Top Banner (in-flow, never hides KPI numbers) */}
@@ -1038,6 +1040,7 @@ export default function App() {
           )}
         </main>
         </MorphingCursor>
+        </MeteorShower>
       </div>
 
       {/* Command Palette Modal (my-library: 04-command-palette) */}
