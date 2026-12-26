@@ -1,0 +1,3 @@
+project-includes = ["backend", "tests"]
+search-path = [".", "backend"]
+python-interpreter = "C:\\Users\\NAVEENKUMAR S\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe"
