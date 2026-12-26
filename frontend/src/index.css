@@ -1,11 +1,13 @@
 @import "tailwindcss";
 @import "./samdesk-variables.css";
 
-/* Stitch Operations Dashboard (Light GIS Redesign) Palette */
+/* IncidentFusion 3.0 — Light Emergency Operations Design System
+   Informed by Stripe's typography discipline, 1px hairline borders, and minimal elevation */
 :root {
   --gis-bg: #F5F6F4;
   --gis-surface: #FFFFFF;
   --gis-surface-low: #EEF1EF;
+  --gis-border: #DDE3DF;
   --gis-primary: #176B5B;
   --gis-on-surface: #202A27;
   --gis-muted: #54615C;
@@ -24,11 +26,13 @@ body,
 .body-wrapper {
   background-color: var(--gis-bg) !important;
   color: var(--gis-on-surface) !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
 }
 
 .left-sidebar {
-  background-color: var(--gis-surface) !important;
-  border-right: 1px solid #DDE3DF !important;
+  background-color: var(--gis-surface-low) !important;
+  border-right: 1px solid var(--gis-border) !important;
 }
 
 .app-header {
@@ -36,25 +40,21 @@ body,
   top: 0;
   z-index: 40;
   width: 100% !important;
+  background-color: var(--gis-surface) !important;
+  border-bottom: 1px solid var(--gis-border) !important;
 }
 
+/* Stripe-inspired crisp 1px borders, 8px radius, minimal shadow */
 .card {
   background-color: var(--gis-surface) !important;
-  border: 1px solid #DDE3DF !important;
-  box-shadow: 0 4px 14px rgba(32, 42, 39, 0.06), 0 1px 3px rgba(32, 42, 39, 0.04) !important;
-  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  border: 1px solid var(--gis-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(32, 42, 39, 0.04) !important;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(23, 107, 91, 0.09), 0 4px 8px rgba(32, 42, 39, 0.05) !important;
-}
-
-.gis-3d-map {
-  transform: perspective(1100px) rotateX(14deg) scale(0.98);
-  transform-origin: center bottom;
-  box-shadow: 0 20px 35px rgba(23, 107, 91, 0.16);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+.btn {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
 }
 
 .btn-primary {
@@ -71,19 +71,18 @@ body,
   color: var(--gis-primary) !important;
 }
 
-/* WCAG 2.1 AA contrast overrides */
 .text-muted {
   color: var(--gis-muted) !important;
 }
+
 .btn-info {
   color: var(--gis-info) !important;
 }
 
-/* my-library: 14-motion-fade & 15-motion-focus-ring */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -92,7 +91,7 @@ body,
 }
 
 .if-fade-in {
-  animation: fadeSlideUp 0.22s ease-out both;
+  animation: fadeSlideUp 0.18s ease-out both;
 }
 
 *:focus-visible {
@@ -107,7 +106,7 @@ body,
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--gis-surface-low);
-  border: 1px solid #DDE3DF;
+  border: 1px solid var(--gis-border);
   border-radius: 4px;
   color: var(--gis-on-surface);
 }
