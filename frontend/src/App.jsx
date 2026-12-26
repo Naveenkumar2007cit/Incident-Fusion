@@ -803,7 +803,7 @@ export default function App() {
                 </p>
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Human Review Queue */}
           {reviewQueue.length > 0 && (
