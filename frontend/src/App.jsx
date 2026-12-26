@@ -575,8 +575,93 @@ export default function App() {
             </div>
           )}
 
+          {/* Screen 2: Evidence & Reports */}
+          {screen === "evidence" && detail && (
+            <div className="row g-4 if-fade-in">
+              <div className="col-12">
+                <div className="card">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                      <Radio className="text-info" size={18} />
+                      Evidence &amp; Source Independence — {detail.incident.title} ({detail.reports.length} reports)
+                    </h5>
+                    <div className="d-flex flex-column gap-2">
+                      {detail.reports.map((r) => (
+                        <div key={r.id} className="p-3 rounded border bg-white fs-2">
+                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div className="d-flex align-items-center gap-2">
+                              <span className="fw-bold text-primary">{r.id}</span>
+                              <span className="text-muted">{r.source_id}</span>
+                              <span className="badge bg-light text-dark border">{r.original_language.toUpperCase()}</span>
+                              <span className="badge bg-light text-dark border">{r.source_channel}</span>
+                            </div>
+                            <span className={`fw-semibold ${r.independence_status === "Independent" ? "text-success" : r.independence_status === "Dependent" ? "text-danger" : "text-warning"}`}>
+                              {r.independence_status} ({r.source_relationship})
+                            </span>
+                          </div>
+                          <p className="mb-1 mt-2 text-dark">{r.translated_text}</p>
+                          {r.original_text !== r.translated_text && (
+                            <small className="text-muted fst-italic">Orig: {r.original_text}</small>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Screen 3: Audit & Review Queue */}
+          {screen === "audit" && detail && (
+            <div className="row g-4 if-fade-in">
+              <div className="col-lg-6">
+                <div className="card h-100">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                      <History className="text-secondary" size={18} />
+                      Audit Timeline ({detail.audit_events.length})
+                    </h5>
+                    <div className="d-flex flex-column gap-2">
+                      {detail.audit_events.map((au) => (
+                        <div key={au.id} className="p-2 rounded border bg-light-subtle fs-2">
+                          <div className="d-flex justify-content-between text-primary fw-semibold">
+                            <span>{au.event_type}</span>
+                            <span className="text-muted">{au.actor}</span>
+                          </div>
+                          <p className="mb-0 mt-1 text-dark">{au.explanation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-6">
+                <div className="card h-100">
+                  <div className="card-body">
+                    <h5 className="card-title fw-bold mb-3">
+                      Human Review Queue ({reviewQueue.length})
+                    </h5>
+                    <div className="d-flex flex-column gap-2">
+                      {reviewQueue.map((r) => (
+                        <div key={r.id} className="p-3 rounded border bg-light-subtle d-flex justify-content-between align-items-start gap-2 fs-2">
+                          <div>
+                            <span className="fw-bold text-primary">{r.id}</span>{" "}
+                            <span className="text-muted">({r.source_channel})</span>
+                            <p className="mb-0 mt-1 text-dark">{r.original_text}</p>
+                          </div>
+                          <span className="badge bg-warning text-dark">{r.processing_status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Main Incident Detail Grid */}
-          {activeTab === "overview" && detail ? (
+          {screen === "dashboard" && activeTab === "overview" && detail ? (
             <div className="row g-4">
               {/* Left 8 Columns: Map, Claim-Level Evidence, Reports */}
               <div className="col-lg-8">
@@ -858,7 +943,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-          ) : activeTab === "overview" ? (
+          ) : screen === "dashboard" && activeTab === "overview" ? (
             <div className="card" style={{ minHeight: "220px" }}>
               <div className="card-body text-center py-5 d-flex align-items-center justify-content-center">
                 <p className="text-muted mb-0">
