@@ -1,32 +1,62 @@
 @import "tailwindcss";
 @import "./samdesk-variables.css";
 
-/* Samdesk-inspired Crisis Intelligence Theme Overrides */
+/* Stitch Operations Dashboard (Light GIS Redesign) Palette */
 :root {
-  --bs-primary: var(--color-secondary, #1863dc);
-  --bs-success: var(--color-primary, #1cb469);
+  --gis-bg: #F5F6F4;
+  --gis-surface: #FFFFFF;
+  --gis-surface-low: #EEF1EF;
+  --gis-primary: #176B5B;
+  --gis-on-surface: #202A27;
+  --gis-muted: #54615C;
+  --gis-verified: #287A55;
+  --gis-warning: #B7791F;
+  --gis-error: #C43D3D;
+  --gis-info: #2B6CB0;
+
+  --bs-body-bg: var(--gis-bg);
+  --bs-body-color: var(--gis-on-surface);
+  --bs-primary: var(--gis-primary);
+  --bs-success: var(--gis-verified);
+}
+
+body,
+.body-wrapper {
+  background-color: var(--gis-bg) !important;
+  color: var(--gis-on-surface) !important;
+}
+
+.left-sidebar {
+  background-color: var(--gis-surface) !important;
+  border-right: 1px solid #DDE3DF !important;
+}
+
+.card {
+  background-color: var(--gis-surface) !important;
+  border: 1px solid #DDE3DF !important;
+  box-shadow: 0 1px 3px rgba(32, 42, 39, 0.04) !important;
 }
 
 .btn-primary {
-  background-color: var(--color-secondary, #1863dc) !important;
-  border-color: var(--color-secondary, #1863dc) !important;
+  background-color: var(--gis-primary) !important;
+  border-color: var(--gis-primary) !important;
 }
 
 .btn-success {
-  background-color: var(--color-primary-600, #008540) !important;
-  border-color: var(--color-primary-600, #008540) !important;
+  background-color: var(--gis-verified) !important;
+  border-color: var(--gis-verified) !important;
 }
 
 .text-primary {
-  color: var(--color-secondary, #1863dc) !important;
+  color: var(--gis-primary) !important;
 }
 
 /* WCAG 2.1 AA contrast overrides */
 .text-muted {
-  color: #5a6679 !important;
+  color: var(--gis-muted) !important;
 }
 .btn-info {
-  color: #007bbd !important;
+  color: var(--gis-info) !important;
 }
 
 /* my-library: 14-motion-fade & 15-motion-focus-ring */
@@ -46,7 +76,7 @@
 }
 
 *:focus-visible {
-  outline: 2px solid var(--color-primary, #1cb469) !important;
+  outline: 2px solid var(--gis-primary) !important;
   outline-offset: 2px;
 }
 
@@ -56,8 +86,8 @@
   padding: 2px 6px;
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  background: var(--gis-surface-low);
+  border: 1px solid #DDE3DF;
   border-radius: 4px;
-  color: #334155;
+  color: var(--gis-on-surface);
 }
