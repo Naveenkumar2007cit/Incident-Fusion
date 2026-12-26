@@ -76,7 +76,7 @@ export default function IncidentMap({ incidents, selectedId, onSelect }) {
   return (
     <div
       ref={mapRef}
-      className="w-full h-72 rounded-xl border border-slate-800 overflow-hidden z-0"
+      style={{ height: "320px", width: "100%", borderRadius: "10px", overflow: "hidden" }}
     />
   );
 }
