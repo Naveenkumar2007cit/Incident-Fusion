@@ -90,7 +90,19 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchAll(false);
+    const initLoad = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/incidents`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length === 0) {
+          await fetch(`${API_BASE}/demo/load`, { method: "POST" });
+        }
+      } catch {
+        // handled by fetchAll
+      }
+      fetchAll(false);
+    };
+    initLoad();
   }, []);
 
   const selectIncident = async (id) => {
