@@ -172,6 +172,12 @@ export default function App() {
       data-sidebar-position="fixed"
       data-header-position="fixed"
     >
+      <a
+        href="#main-content"
+        className="visually-hidden-focusable btn btn-primary position-absolute m-2"
+      >
+        Skip to main content
+      </a>
       {/* Modernize Left Sidebar */}
       <aside className="left-sidebar">
         <div>
@@ -256,7 +262,7 @@ export default function App() {
               <button
                 onClick={handleReset}
                 disabled={loading}
-                className="btn btn-outline-secondary d-flex align-items-center gap-2"
+                className="btn btn-outline-dark d-flex align-items-center gap-2"
               >
                 <RefreshCw size={16} />
                 Reset
@@ -266,7 +272,7 @@ export default function App() {
         </header>
 
         {/* Main Content */}
-        <div className="container-fluid py-4">
+        <main id="main-content" className="container-fluid py-4">
           {error && (
             <div className="alert alert-danger" role="alert">
               {error}
@@ -681,8 +687,8 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="card">
-              <div className="card-body text-center py-5">
+            <div className="card" style={{ minHeight: "220px" }}>
+              <div className="card-body text-center py-5 d-flex align-items-center justify-content-center">
                 <p className="text-muted mb-0">
                   No incidents loaded yet. Click <strong>"Load 15-Report Demo"</strong> above or{" "}
                   <strong>"Submit Live Report"</strong> in the sidebar.
@@ -715,7 +721,7 @@ export default function App() {
               </div>
             </div>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );
