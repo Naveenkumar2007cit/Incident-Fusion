@@ -226,7 +226,7 @@ export default function App() {
             <div className="d-flex align-items-center gap-2">
               <ShieldAlert className="text-primary" size={26} />
               <span className="fw-bolder fs-5 text-dark">
-                IncidentFusion <span className="text-primary">3.0</span>
+                Incident <span className="text-primary">Fusion</span>
               </span>
             </div>
           </div>
@@ -249,6 +249,17 @@ export default function App() {
               </li>
               <li className="sidebar-item mb-1">
                 <button
+                  onClick={() => setScreen("map")}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "map" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
+                  <MapPin size={18} />
+                  <span>Live Map &amp; GIS</span>
+                </button>
+              </li>
+              <li className="sidebar-item mb-1">
+                <button
                   onClick={() => setScreen("evidence")}
                   className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
                     screen === "evidence" ? "bg-primary text-white" : "bg-transparent text-dark"
@@ -256,6 +267,17 @@ export default function App() {
                 >
                   <Radio size={18} />
                   <span>Evidence &amp; Reports</span>
+                </button>
+              </li>
+              <li className="sidebar-item mb-1">
+                <button
+                  onClick={() => setScreen("advisories")}
+                  className={`sidebar-link w-100 border-0 d-flex align-items-center gap-2 px-3 py-2 rounded text-start ${
+                    screen === "advisories" ? "bg-primary text-white" : "bg-transparent text-dark"
+                  }`}
+                >
+                  <AlertTriangle size={18} />
+                  <span>Resource Advisories</span>
                 </button>
               </li>
               <li className="sidebar-item mb-1">
@@ -318,32 +340,26 @@ export default function App() {
 
       {/* Main Body Wrapper */}
       <div className="body-wrapper">
-        {/* Top Header */}
-        <header
-          className="app-header border-bottom"
-          style={{ backgroundColor: "#EEF1EF", position: "relative", zIndex: 10 }}
-        >
-          <HalftoneTide
-            pitch={16}
-            screens={2}
-            calm={0.5}
-            color="var(--gis-primary, #176B5B)"
-            crestColor="var(--gis-info, #2B6CB0)"
-            className="px-4 py-3"
+        {/* Main Content */}
+        <MorphingCursor color="var(--gis-primary, #176B5B)" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
+        <main id="main-content" className="container-fluid py-4">
+          {/* Colored Top Banner (in-flow, never hides KPI numbers) */}
+          <div
+            className="rounded-3 p-4 mb-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
+            style={{ background: "linear-gradient(135deg, #176B5B 0%, #0E473C 100%)" }}
           >
-            <nav className="navbar navbar-expand-lg navbar-light d-flex justify-content-between align-items-center">
             <div>
-              <h5 className="mb-0 fw-bold text-dark">
-                Evidence-Aware Road Incident Intelligence
-              </h5>
-              <small className="text-muted">
+              <h4 className="mb-1 fw-bold text-white">
+                Incident Fusion — Road Incident Intelligence
+              </h4>
+              <p className="mb-0 fs-3" style={{ color: "#E2F1EE" }}>
                 From Conflicting Reports to Clearer Emergency Decisions • Synthetic Prototype
-              </small>
+              </p>
             </div>
-            <div className="d-flex gap-2 align-items-center">
+            <div className="d-flex gap-2 align-items-center flex-wrap">
               <button
                 onClick={() => setCmdOpen(true)}
-                className="btn btn-light border d-flex align-items-center gap-2"
+                className="btn btn-light btn-sm d-flex align-items-center gap-2"
                 title="Open Command Palette (Ctrl+K)"
               >
                 <span>Command</span>
@@ -352,27 +368,21 @@ export default function App() {
               <button
                 onClick={handleLoadDemo}
                 disabled={loading}
-                className="btn btn-primary d-flex align-items-center gap-2"
+                className="btn btn-light btn-sm fw-semibold d-flex align-items-center gap-2"
               >
-                <Play size={16} />
+                <Play size={15} />
                 Load 15-Report Demo
               </button>
               <button
                 onClick={handleReset}
                 disabled={loading}
-                className="btn btn-outline-dark d-flex align-items-center gap-2"
+                className="btn btn-outline-light btn-sm d-flex align-items-center gap-2"
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={15} />
                 Reset
               </button>
             </div>
-          </nav>
-          </HalftoneTide>
-        </header>
-
-        {/* Main Content */}
-        <MorphingCursor color="var(--gis-primary, #176B5B)" labelColor="#FFFFFF" size={38} lag={0.12} labelSize={96}>
-        <main id="main-content" className="container-fluid py-4">
+          </div>
           {error && (
             <div className="alert alert-danger" role="alert">
               {error}
@@ -570,6 +580,54 @@ export default function App() {
                       </tr>
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Screen: Live Map & GIS */}
+          {screen === "map" && (
+            <div className="card if-fade-in">
+              <div className="card-body">
+                <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                  <MapPin className="text-danger" size={18} />
+                  Full-Screen Spatio-Temporal GIS Map (350m Cluster Radii)
+                </h5>
+                <Suspense fallback={<div className="p-5 text-center text-muted">Loading map...</div>}>
+                  <IncidentMap incidents={incidents} selectedId={selectedId} onSelect={selectIncident} height="520px" />
+                </Suspense>
+              </div>
+            </div>
+          )}
+
+          {/* Screen: Resource Advisories */}
+          {screen === "advisories" && detail && (
+            <div className="card if-fade-in">
+              <div className="card-body">
+                <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
+                  <AlertTriangle className="text-warning" size={18} />
+                  Human-in-the-Loop Resource Advisories — {detail.incident.title}
+                </h5>
+                <div className="row g-3">
+                  {detail.advisories.map((adv) => (
+                    <div key={adv.id} className="col-md-6">
+                      <div className="p-3 rounded border bg-light-subtle">
+                        <div className="d-flex justify-content-between align-items-center">
+                          <span className="fw-bold text-uppercase">{adv.advisory_type.replace(/_/g, " ")}</span>
+                          <span className={`badge ${adv.approval_status === "approved" ? "bg-success" : adv.approval_status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>
+                            {adv.approval_status}
+                          </span>
+                        </div>
+                        <p className="text-muted mt-2 mb-3">{adv.explanation}</p>
+                        {adv.approval_status === "pending" && (
+                          <div className="d-flex gap-2">
+                            <button onClick={() => handleAdvisoryDecision(adv.id, "approved")} className="btn btn-success btn-sm flex-fill">Approve</button>
+                            <button onClick={() => handleAdvisoryDecision(adv.id, "rejected")} className="btn btn-danger btn-sm flex-fill">Reject</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

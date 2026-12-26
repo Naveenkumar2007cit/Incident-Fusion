@@ -2,10 +2,10 @@ import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-export default function IncidentMap({ incidents, selectedId, onSelect }) {
+export default function IncidentMap({ incidents, selectedId, onSelect, height = "340px" }) {
   const mapRef = useRef(null);
   const instanceRef = useRef(null);
-  const markersRef = useRef([]);
+  const layersRef = useRef([]);
 
   useEffect(() => {
     if (!mapRef.current || instanceRef.current) return;
@@ -33,37 +33,47 @@ export default function IncidentMap({ incidents, selectedId, onSelect }) {
     const map = instanceRef.current;
     if (!map) return;
 
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
+    layersRef.current.forEach((l) => l.remove());
+    layersRef.current = [];
 
     if (!incidents || incidents.length === 0) return;
 
     incidents.forEach((inc) => {
       const isSelected = inc.id === selectedId;
       const color = inc.has_escalated
-        ? "#ef4444"
+        ? "#C43D3D"
         : inc.has_disputed
-        ? "#f59e0b"
-        : "#38bdf8";
+        ? "#B7791F"
+        : "#176B5B";
 
-      const circle = L.circleMarker([inc.latitude, inc.longitude], {
-        radius: isSelected ? 14 : 10,
-        color: isSelected ? "#ffffff" : color,
-        weight: isSelected ? 3 : 2,
+      // Spatio-temporal cluster radius ring (350m)
+      const radiusRing = L.circle([inc.latitude, inc.longitude], {
+        radius: 350,
+        color,
+        weight: 1.5,
+        dashArray: "5 5",
         fillColor: color,
-        fillOpacity: 0.75,
+        fillOpacity: isSelected ? 0.14 : 0.06,
       }).addTo(map);
 
-      circle.bindPopup(
-        `<div style="font-family:sans-serif;font-size:12px;">
-          <strong>${inc.title}</strong><br/>
+      const marker = L.circleMarker([inc.latitude, inc.longitude], {
+        radius: isSelected ? 13 : 9,
+        color: "#FFFFFF",
+        weight: 2.5,
+        fillColor: color,
+        fillOpacity: 0.95,
+      }).addTo(map);
+
+      marker.bindPopup(
+        `<div style="font-family:sans-serif;font-size:12px;min-width:180px;">
+          <strong style="color:${color};">${inc.id}: ${inc.title}</strong><br/>
           <span>${inc.location}</span><br/>
-          <span>Reports: ${inc.report_count}</span>
+          <span><strong>${inc.report_count}</strong> linked reports</span>
         </div>`
       );
 
-      circle.on("click", () => onSelect(inc.id));
-      markersRef.current.push(circle);
+      marker.on("click", () => onSelect(inc.id));
+      layersRef.current.push(radiusRing, marker);
     });
 
     const active = incidents.find((i) => i.id === selectedId) || incidents[0];
@@ -75,7 +85,7 @@ export default function IncidentMap({ incidents, selectedId, onSelect }) {
   return (
     <div
       ref={mapRef}
-      style={{ height: "320px", width: "100%", borderRadius: "10px", overflow: "hidden" }}
+      style={{ height, width: "100%", borderRadius: "8px", overflow: "hidden", border: "1px solid #DDE3DF" }}
     />
   );
 }
