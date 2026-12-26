@@ -41,7 +41,20 @@ body,
 .card {
   background-color: var(--gis-surface) !important;
   border: 1px solid #DDE3DF !important;
-  box-shadow: 0 1px 3px rgba(32, 42, 39, 0.04) !important;
+  box-shadow: 0 4px 14px rgba(32, 42, 39, 0.06), 0 1px 3px rgba(32, 42, 39, 0.04) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(23, 107, 91, 0.09), 0 4px 8px rgba(32, 42, 39, 0.05) !important;
+}
+
+.gis-3d-map {
+  transform: perspective(1100px) rotateX(14deg) scale(0.98);
+  transform-origin: center bottom;
+  box-shadow: 0 20px 35px rgba(23, 107, 91, 0.16);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
 }
 
 .btn-primary {

@@ -57,6 +57,7 @@ export default function App() {
   const [respVal, setRespVal] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   const [screen, setScreen] = useState("dashboard"); // dashboard | evidence | audit | comparison
+  const [is3dMap, setIs3dMap] = useState(true);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [toast, setToast] = useState(null);
@@ -571,21 +572,30 @@ export default function App() {
                         <MapPin className="text-danger" size={18} />
                         Live Spatio-Temporal Incident Map
                       </h5>
-                      <small className="text-muted">Click a marker to inspect cluster</small>
+                      <div className="d-flex align-items-center gap-2">
+                        <button
+                          onClick={() => setIs3dMap(!is3dMap)}
+                          className={`btn btn-sm ${is3dMap ? "btn-primary" : "btn-outline-dark"}`}
+                        >
+                          {is3dMap ? "3D GIS View: ON" : "2D Flat View"}
+                        </button>
+                      </div>
                     </div>
-                    <Suspense
-                      fallback={
-                        <div className="p-5 text-center text-muted bg-light rounded">
-                          Loading interactive map...
-                        </div>
-                      }
-                    >
-                      <IncidentMap
-                        incidents={incidents}
-                        selectedId={selectedId}
-                        onSelect={selectIncident}
-                      />
-                    </Suspense>
+                    <div className={is3dMap ? "gis-3d-map rounded" : ""}>
+                      <Suspense
+                        fallback={
+                          <div className="p-5 text-center text-muted bg-light rounded">
+                            Loading interactive map...
+                          </div>
+                        }
+                      >
+                        <IncidentMap
+                          incidents={incidents}
+                          selectedId={selectedId}
+                          onSelect={selectIncident}
+                        />
+                      </Suspense>
+                    </div>
                   </div>
                 </div>
 
