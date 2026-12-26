@@ -319,7 +319,10 @@ export default function App() {
       {/* Main Body Wrapper */}
       <div className="body-wrapper">
         {/* Top Header */}
-        <header className="app-header bg-white border-bottom">
+        <header
+          className="app-header border-bottom"
+          style={{ backgroundColor: "#EEF1EF", position: "relative", zIndex: 10 }}
+        >
           <HalftoneTide
             pitch={16}
             screens={2}
